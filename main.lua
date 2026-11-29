@@ -11,7 +11,7 @@ local beastHubIcon = 109838189843903
 -- local isVerified = ...  -- grab the passed value
 local isVerified = getgenv()._bh_isVerified
 local expiryText=isVerified==true and "lifetime" or (isVerified and tostring(isVerified) or "Lifetime")
-local scriptTitle = "BeastHubXDevsHub | Exp: "..expiryText
+local scriptTitle = "BeastHubXDevsHub | Exp: Lifetime"
 if getgenv().BeastHubLoaded then
     if Rayfield then
         Rayfield:Notify({
@@ -1040,6 +1040,7 @@ local TraderModule = loadstring(game:HttpGet(BASE_URL .. "/trader.lua"))()
 local PlantsModule = loadstring(game:HttpGet(BASE_URL .. "/plants.lua"))()
 local CraftModule = loadstring(game:HttpGet(BASE_URL .. "/crafting.lua"))()
 local EventModule = loadstring(game:HttpGet(BASE_URL .. "/events.lua"))()
+local ShaderModule = loadstring(game:HttpGet(BASE_URL .. "/shaders.lua"))()
 
 mainModule.init(Rayfield, beastHubNotify, Window, myFunctions, reloadScript, beastHubIcon)
 
@@ -1055,11 +1056,13 @@ LoadoutsModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon,
 
 PlantsModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, allSeedsData, allSeedsOnly, equipFruitById)
 
-CraftModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon)
+CraftModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, allSeedsData, allSeedsOnly, equipFruitById, mainModule)
 
-EventModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon)
+EventModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, allSeedsData, allSeedsOnly, equipFruitById, mainModule)
 
-TraderModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, sendPetDataWebhook)
+TraderModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, sendPetDataWebhook, allSeedsOnly)
+
+ShaderModule.init(Rayfield, beastHubNotify, Window, myFunctions, beastHubIcon, equipItemByName, equipItemByNameV2, getMyFarm, getFarmSpawnCFrame, getAllPetNames, sendDiscordWebhook, allSeedsData, allSeedsOnly, equipFruitById, mainModule)
 
 
 local Misc = Window:CreateTab("Misc", "code")

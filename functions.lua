@@ -1,6 +1,6 @@
 --[[ ZeroVector Premium Report
   Services: Workspace, Players, TeleportService, HttpService, CoreGui, RunService, ReplicatedStorage
-  Web requests: :HttpGet x1
+  Web requests: :HttpGet x3
     https://games.roblox.com/v1/games/
   Remotes: remote:FireServer, ReplicatedStorage.GameEvents.PetsService:FireServer
 ]]
@@ -8,8 +8,8 @@ local Workspace2 = game:GetService("Workspace")
 local service = game:GetService("Players")
 local localPlayer = service.LocalPlayer
 local TeleportService = game:GetService("TeleportService")
-local localPlayer3 = service.LocalPlayer
-local character = localPlayer3.Character
+local localPlayer2 = service.LocalPlayer
+local character = localPlayer2.Character
 local tbl = {
     _autoBuySelectedGearsRunning = false,
     _autoBuyAllGearsRunning = false,
@@ -18,6 +18,15 @@ local tbl = {
     _autoBuySelectedEggsRunning = false,
     _autoBuyAllEggsRunning = false,
 }
+tbl.petCooldownsCancelAnim = {}
+tbl.petCooldownsCancelAnimB = {}
+tbl.petCooldownsCancelAnimC = {}
+tbl.pendingCancelAt = {}
+tbl.pendingCancelAtB = {}
+tbl.pendingCancelAtC = {}
+tbl.allowedCancelAnimPets = {}
+tbl.allowedCancelAnimPetsB = {}
+tbl.allowedCancelAnimPetsC = {}
 tbl.techControl = {stop = false}
 tbl.shopConnections = {}
 tbl._autoBuyTasks = {}
@@ -148,57 +157,587 @@ tbl.buyItemsLive = function(remote, callback, arg, callback2, arg2, callback3)
     tbl._autoBuyTasks[callback2] = v4
 end
 tbl.delayedRejoin = function(arg)
-    print("Rejoining in " .. arg .. " seconds...")
     task.wait(arg)
-    TeleportService:Teleport(game.PlaceId, localPlayer3)
+    TeleportService:Teleport(game.PlaceId, localPlayer2)
 end
-tbl.serverHop = function()
-    local service2 = game:GetService("TeleportService")
+tbl.oldServerHop = function()
+    local TeleportService2 = game:GetService("TeleportService")
     local HttpService = game:GetService("HttpService")
-    local localPlayer2 = game:GetService("Players").LocalPlayer
-    local fn = function()
-        local str3
-        local str4 = ""
+    local localPlayer3 = game:GetService("Players").LocalPlayer
+    local tbl2 = {}
+    local flag = false
+    TeleportService2.TeleportInitFailed:Connect(function()
+        flag = false
+    end)
+    local function fn()
+        local callback4
+        local list = {}
+        local str5 = ""
         while true do
-            str3 = "https://games.roblox.com/v1/games/"
-            str3 = str3 .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&cursor=" .. str4
+            callback4 = "https://games.roblox.com/v1/games/"
+            callback4 = callback4 .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&cursor=" .. str5
             local success2, result2 = pcall(function()
-                return game:HttpGet(str3)
+                return game:HttpGet(callback4)
             end)
             if success2 then
                 local data = HttpService:JSONDecode(result2)
-                local v9, v10, v11 = ipairs(data.data)
-                for _, v in v9, v10, v11 do
-                    if v.playing < v.maxPlayers then
-                        if v.id ~= game.JobId then
-                            return v.id
+                local v16, v17, v18 = ipairs(data.data)
+                for _, v in v16, v17, v18 do
+                    if v.id ~= game.JobId then
+                        if v.playing < v.maxPlayers then
+                            table.insert(list, v)
                         end
                     end
                 end
                 if data.nextPageCursor then
-                    str4 = data.nextPageCursor
+                    str5 = data.nextPageCursor
                 else
                     break
                 end
             else
                 break
             end
-            task.wait(1)
+            task.wait(0.5)
         end
-        return nil
+        callback4 = table
+        callback4 = callback4.sort
+        callback4(list, function(arg, arg2)
+            return arg.playing > arg2.playing
+        end)
+        return list
     end
-    local v8 = fn()
-    if v8 then
-        service2:TeleportToPlaceInstance(game.PlaceId, v8, localPlayer2)
-    else
-        warn("No server found")
+    local function fn2(arg)
+        if flag then
+            return false
+        end
+        flag = true
+        TeleportService2:TeleportToPlaceInstance(game.PlaceId, arg.id, localPlayer3)
+        local now = tick()
+        while true do
+            if not flag then
+                break
+            end
+            if not (6 > tick() - now) then
+                break
+            end
+            task.wait()
+        end
+        return flag
     end
+    local v9 = fn()
+    local v10, v12, v14 = ipairs(v9)
+    for _, v in v10, v12, v14 do
+        if not tbl2[v.id] then
+            local playing = v.playing
+            local maxPlayers = v.maxPlayers
+            local flag2 = false
+            if 20 < maxPlayers then
+                if 1 <= playing and playing <= 20 then
+                    flag2 = true
+                end
+            elseif maxPlayers <= 10 and 1 <= playing then
+                flag2 = true
+            end
+            if flag2 then
+                tbl2[v.id] = true
+                if fn2(v) then
+                    return
+                end
+            end
+        end
+    end
+    local v11, v13, v15 = ipairs(v9)
+    for _, v in v11, v13, v15 do
+        if not tbl2[v.id] then
+            tbl2[v.id] = true
+            if fn2(v) then
+                return
+            end
+        end
+    end
+    warn("Server hop failed: no matching servers")
+end
+tbl.serverHop = function()
+    local TeleportService2 = game:GetService("TeleportService")
+    local HttpService = game:GetService("HttpService")
+    local localPlayer3 = game:GetService("Players").LocalPlayer
+    local tbl2 = {}
+    local flag = false
+    print("[ServerHop] LOOP MODE STARTED")
+    TeleportService2.TeleportInitFailed:Connect(function()
+        warn("[ServerHop] Teleport failed, resetting state")
+        flag = false
+    end)
+    local function fn()
+        local callback5, str5
+        local num2 = 0
+        while 10 > num2 do
+            num2 = num2 + 1
+            print("[ServerHop] Fetch attempt:", num2)
+            local tbl3 = {}
+            local str6 = ""
+            local num3 = 0
+            while true do
+                num3 = num3 + 1
+                callback5 = "https://games.roblox.com/v1/games/"
+                callback5 = callback5 .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&cursor=" .. str6
+                function str5()
+                    return game:HttpGet(callback5)
+                end
+                local v9
+                v9, str5 = pcall(str5)
+                if not v9 or not str5 then
+                    warn("[ServerHop] HttpGet failed or empty response")
+                    break
+                end
+                if string.sub(str5, 1, 1) ~= "{" then
+                    warn("[ServerHop] Non-JSON response (likely rate limited)")
+                    if 0 < #tbl3 then
+                        print("[ServerHop] Using partial servers:", #tbl3)
+                        break
+                    else
+                        break
+                    end
+                end
+                local success2, result2 = pcall(function()
+                    return HttpService:JSONDecode(str5)
+                end)
+                if not success2 or type(result2) ~= "table" or type(result2.data) ~= "table" then
+                    warn("[ServerHop] JSON decode failed, using partial data")
+                    if 0 < #tbl3 then
+                        break
+                    else
+                        break
+                    end
+                end
+                local data = result2.data
+                print("[ServerHop] Page", num3, "raw servers:", #data)
+                for i = 1, #data do
+                    local v10 = data[i]
+                    if type(v10) == "table" then
+                        local id = v10.id
+                        local playing = v10.playing
+                        local maxPlayers = v10.maxPlayers
+                        if id and playing and maxPlayers then
+                            if id ~= game.JobId and playing < maxPlayers then
+                                tbl3[#tbl3 + 1] = v10
+                            end
+                        else
+                            warn("[ServerHop] Bad server fields at index:", i)
+                        end
+                    else
+                        warn("[ServerHop] Non-table server at index:", i)
+                    end
+                end
+                if result2.nextPageCursor then
+                    str6 = result2.nextPageCursor
+                    print("[ServerHop] Next page cursor found")
+                else
+                    print("[ServerHop] No more pages")
+                    break
+                end
+                task.wait(1.5)
+            end
+            str5 = num2
+            print("[ServerHop] Attempt", str5, "usable servers:", #tbl3)
+            callback5 = #tbl3
+            if 0 < callback5 then
+                callback5 = table
+                callback5 = callback5.sort
+                function str5(arg, arg2)
+                    local playing = arg.playing
+                    if not playing then
+                        playing = 0
+                    end
+                    local playing2 = arg2.playing
+                    if not playing2 then
+                        playing2 = 0
+                    end
+                    return playing > playing2
+                end
+                callback5(tbl3, str5)
+                return tbl3
+            end
+            callback5 = task
+            callback5 = callback5.wait
+            callback5(2 + num2)
+        end
+        return {}
+    end
+    local function fn2(arg)
+        if flag then
+            return false
+        end
+        local v8 = type(arg)
+        if v8 ~= "table" or not arg.id then
+            return false
+        end
+        local id = arg.id
+        local playing = arg.playing
+        if not playing then
+            playing = "?"
+        end
+        local maxPlayers = arg.maxPlayers
+        if not maxPlayers then
+            maxPlayers = "?"
+        end
+        print("[ServerHop] Trying:", id, playing .. "/" .. maxPlayers)
+        flag = true
+        TeleportService2:TeleportToPlaceInstance(game.PlaceId, arg.id, localPlayer3)
+        local now = tick()
+        while true do
+            if not flag then
+                break
+            end
+            if not (tick() - now < 6) then
+                break
+            end
+            task.wait()
+        end
+        if flag then
+            warn("[ServerHop] Teleport timeout:", arg.id)
+        end
+        return flag
+    end
+    while true do
+        print("[ServerHop] LOOP CYCLE START")
+        local v8 = fn()
+        local flag2 = false
+        if type(v8) ~= "table" then
+            warn("[ServerHop] servers not table, fixing")
+            v8 = {}
+        end
+        print("[ServerHop] Total usable servers:", #v8)
+        if 0 < #v8 then
+            print("[ServerHop] PASS 1 START")
+            for i = 1, #v8 do
+                local v12 = v8[i]
+                if type(v12) == "table" then
+                    local id = v12.id
+                    local playing = v12.playing
+                    local maxPlayers = v12.maxPlayers
+                    if id and playing and maxPlayers then
+                        if not tbl2[id] then
+                            local flag3 = false
+                            local str4 = ""
+                            if 20 < maxPlayers then
+                                if 5 <= playing and playing <= 25 then
+                                    flag3 = true
+                                else
+                                    str4 = "High cap fail"
+                                end
+                            elseif maxPlayers <= 10 then
+                                if playing <= 3 then
+                                    flag3 = true
+                                else
+                                    str4 = "Low cap fail"
+                                end
+                            else
+                                str4 = "Mid-size ignored"
+                            end
+                            if flag3 then
+                                print("[ServerHop][PASS1 MATCH]", id, playing .. "/" .. maxPlayers)
+                                tbl2[id] = true
+                                if fn2(v12) then
+                                    print("[ServerHop] TELEPORT SUCCESS (PASS1)")
+                                    flag2 = true
+                                    break
+                                end
+                            else
+                                print("[ServerHop][PASS1 REJECT]", id, playing .. "/" .. maxPlayers, "-", str4)
+                            end
+                        end
+                    end
+                end
+            end
+            if not flag2 then
+                print("[ServerHop] PASS 2 START")
+                for i = 1, #v8 do
+                    local v12 = v8[i]
+                    if type(v12) == "table" then
+                        if v12.id then
+                            local id = v12.id
+                            if not tbl2[id] then
+                                print("[ServerHop][PASS2 TRY]", id)
+                                tbl2[id] = true
+                                if fn2(v12) then
+                                    print("[ServerHop] TELEPORT SUCCESS (PASS2)")
+                                    flag2 = true
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+                print("[ServerHop] PASS 2 DONE")
+            end
+        else
+            warn("[ServerHop] No servers found, retrying...")
+            task.wait(3)
+        end
+        if flag2 then
+            break
+        end
+        print("[ServerHop] Loop retry in 5s...")
+        task.wait(5)
+        local num = 0
+        local v9, v10, v11 = pairs(tbl2)
+        for _ in v9, v10, v11 do
+            num = num + 1
+        end
+        if 50 < num then
+            print("[ServerHop] Resetting triedServers cache")
+            tbl2 = {}
+        end
+    end
+    print("[ServerHop] LOOP EXIT (teleport success)")
+end
+tbl.serverHopLeastPeople = function()
+    local TeleportService2 = game:GetService("TeleportService")
+    local HttpService = game:GetService("HttpService")
+    local localPlayer3 = game:GetService("Players").LocalPlayer
+    local tbl2 = {}
+    local flag = false
+    print("[ServerHop] LOOP MODE STARTED")
+    TeleportService2.TeleportInitFailed:Connect(function()
+        warn("[ServerHop] Teleport failed, resetting state")
+        flag = false
+    end)
+    local function fn()
+        local callback6, str5
+        local num2 = 0
+        while 10 > num2 do
+            num2 = num2 + 1
+            print("[ServerHop] Fetch attempt:", num2)
+            local tbl3 = {}
+            local str6 = ""
+            local num3 = 0
+            while true do
+                num3 = num3 + 1
+                callback6 = "https://games.roblox.com/v1/games/"
+                callback6 = callback6 .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100&cursor=" .. str6
+                function str5()
+                    return game:HttpGet(callback6)
+                end
+                local v9
+                v9, str5 = pcall(str5)
+                if not v9 or not str5 then
+                    warn("[ServerHop] HttpGet failed or empty response")
+                    break
+                end
+                if string.sub(str5, 1, 1) ~= "{" then
+                    warn("[ServerHop] Non-JSON response (likely rate limited)")
+                    if 0 < #tbl3 then
+                        print("[ServerHop] Using partial servers:", #tbl3)
+                        break
+                    else
+                        break
+                    end
+                end
+                local success2, result2 = pcall(function()
+                    return HttpService:JSONDecode(str5)
+                end)
+                if not success2 or type(result2) ~= "table" or type(result2.data) ~= "table" then
+                    warn("[ServerHop] JSON decode failed, using partial data")
+                    if 0 < #tbl3 then
+                        break
+                    else
+                        break
+                    end
+                end
+                local data = result2.data
+                print("[ServerHop] Page", num3, "raw servers:", #data)
+                for i = 1, #data do
+                    local v10 = data[i]
+                    if type(v10) == "table" then
+                        local id = v10.id
+                        local playing = v10.playing
+                        local maxPlayers = v10.maxPlayers
+                        if id and playing and maxPlayers then
+                            if id ~= game.JobId and playing < maxPlayers then
+                                tbl3[#tbl3 + 1] = v10
+                            end
+                        else
+                            warn("[ServerHop] Bad server fields at index:", i)
+                        end
+                    else
+                        warn("[ServerHop] Non-table server at index:", i)
+                    end
+                end
+                if result2.nextPageCursor then
+                    str6 = result2.nextPageCursor
+                    print("[ServerHop] Next page cursor found")
+                else
+                    print("[ServerHop] No more pages")
+                    break
+                end
+                task.wait(1.5)
+            end
+            str5 = num2
+            print("[ServerHop] Attempt", str5, "usable servers:", #tbl3)
+            callback6 = #tbl3
+            if 0 < callback6 then
+                callback6 = table
+                callback6 = callback6.sort
+                function str5(arg, arg2)
+                    local playing = arg.playing
+                    if not playing then
+                        playing = 0
+                    end
+                    local playing2 = arg2.playing
+                    if not playing2 then
+                        playing2 = 0
+                    end
+                    return playing < playing2
+                end
+                callback6(tbl3, str5)
+                return tbl3
+            end
+            callback6 = task
+            callback6 = callback6.wait
+            callback6(2 + num2)
+        end
+        return {}
+    end
+    local function fn2(arg)
+        if flag then
+            return false
+        end
+        local v8 = type(arg)
+        if v8 ~= "table" or not arg.id then
+            return false
+        end
+        local id = arg.id
+        local playing = arg.playing
+        if not playing then
+            playing = "?"
+        end
+        local maxPlayers = arg.maxPlayers
+        if not maxPlayers then
+            maxPlayers = "?"
+        end
+        print("[ServerHop] Trying:", id, playing .. "/" .. maxPlayers)
+        flag = true
+        TeleportService2:TeleportToPlaceInstance(game.PlaceId, arg.id, localPlayer3)
+        local now = tick()
+        while true do
+            if not flag then
+                break
+            end
+            if not (tick() - now < 6) then
+                break
+            end
+            task.wait()
+        end
+        if flag then
+            warn("[ServerHop] Teleport timeout:", arg.id)
+        end
+        return flag
+    end
+    while true do
+        print("[ServerHop] LOOP CYCLE START")
+        local v8 = fn()
+        local flag2 = false
+        if type(v8) ~= "table" then
+            warn("[ServerHop] servers not table, fixing")
+            v8 = {}
+        end
+        print("[ServerHop] Total usable servers:", #v8)
+        if 0 < #v8 then
+            print("[ServerHop] PASS 1 START")
+            for i = 1, #v8 do
+                local v12 = v8[i]
+                if type(v12) == "table" then
+                    local id = v12.id
+                    local playing = v12.playing
+                    local maxPlayers = v12.maxPlayers
+                    if id and playing and maxPlayers then
+                        if not tbl2[id] then
+                            local flag3 = false
+                            local str4 = ""
+                            if 20 < maxPlayers then
+                                if 5 <= playing and playing <= 25 then
+                                    flag3 = true
+                                else
+                                    str4 = "High cap fail"
+                                end
+                            elseif maxPlayers <= 10 then
+                                if playing <= 3 then
+                                    flag3 = true
+                                else
+                                    str4 = "Low cap fail"
+                                end
+                            else
+                                str4 = "Mid-size ignored"
+                            end
+                            if flag3 then
+                                print("[ServerHop][PASS1 MATCH]", id, playing .. "/" .. maxPlayers)
+                                tbl2[id] = true
+                                if fn2(v12) then
+                                    print("[ServerHop] TELEPORT SUCCESS (PASS1)")
+                                    flag2 = true
+                                    break
+                                end
+                            else
+                                print("[ServerHop][PASS1 REJECT]", id, playing .. "/" .. maxPlayers, "-", str4)
+                            end
+                        end
+                    end
+                end
+            end
+            if not flag2 then
+                print("[ServerHop] PASS 2 START")
+                for i = 1, #v8 do
+                    local v12 = v8[i]
+                    if type(v12) == "table" then
+                        if v12.id then
+                            local id = v12.id
+                            if not tbl2[id] then
+                                print("[ServerHop][PASS2 TRY]", id)
+                                tbl2[id] = true
+                                if fn2(v12) then
+                                    print("[ServerHop] TELEPORT SUCCESS (PASS2)")
+                                    flag2 = true
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+                print("[ServerHop] PASS 2 DONE")
+            end
+        else
+            warn("[ServerHop] No servers found, retrying...")
+            task.wait(3)
+        end
+        if flag2 then
+            break
+        end
+        print("[ServerHop] Loop retry in 5s...")
+        task.wait(5)
+        local num = 0
+        local v9, v10, v11 = pairs(tbl2)
+        for _ in v9, v10, v11 do
+            num = num + 1
+        end
+        if 50 < num then
+            print("[ServerHop] Resetting triedServers cache")
+            tbl2 = {}
+        end
+    end
+    print("[ServerHop] LOOP EXIT (teleport success)")
+end
+tbl.instantServerHopDesc = function()
+    tbl.serverHop()
+end
+tbl.instantServerHopAsc = function()
+    tbl.serverHopLeastPeople()
 end
 tbl.instantServerHop = function()
     tbl.serverHop()
 end
 tbl.setNoclip = function(arg)
-    local character2 = localPlayer3.Character
+    local character2 = localPlayer2.Character
     if not character2 then
         return
     end
@@ -455,7 +994,7 @@ tbl.loadCustomTeam = function(arg, callback, callback2)
         local data = module:GetData()
         return data
     end
-    local fn = function()
+    local function fn()
         local v5 = fn4()
         if not v5.PetsData then
             warn("PetsData missing")
@@ -467,8 +1006,8 @@ tbl.loadCustomTeam = function(arg, callback, callback2)
             return nil
         end
         local list = {}
-        local v8, v10, v14 = ipairs(equippedPets)
-        for _, v in v8, v10, v14 do
+        local v8, v10, v18 = ipairs(equippedPets)
+        for _, v in v8, v10, v18 do
             table.insert(list, v)
         end
         return list
@@ -523,18 +1062,29 @@ tbl.loadCustomTeam = function(arg, callback, callback2)
         callback2(arg .. " is empty", "", 3)
         return
     end
-    local v11, v12, v13 = ipairs(v9)
-    for _, v in v11, v12, v13 do
+    local v11, v13, v16 = ipairs(v9)
+    for _, v in v11, v13, v16 do
         local tbl2 = {"EquipPet", v, v6}
         game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer(unpack(tbl2))
-        task.wait()
+        task.wait(0.2)
+    end
+    task.wait(2)
+    table.clear(tbl.allowedCancelAnimPets)
+    table.clear(tbl.allowedCancelAnimPetsB)
+    table.clear(tbl.allowedCancelAnimPetsC)
+    local v14 = fn()
+    local v12, v15, v17 = ipairs(v14)
+    for _, v in v12, v15, v17 do
+        tbl.allowedCancelAnimPets[v] = true
+        tbl.allowedCancelAnimPetsB[v] = true
+        tbl.allowedCancelAnimPetsC[v] = true
     end
 end
 tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, callback2)
-    local type2, callback4, num
+    local type2, callback7, num
     type2 = type
-    callback4 = arg
-    type2 = type2(callback4)
+    callback7 = arg
+    type2 = type2(callback7)
     do
         local skipped = false
         if type2 == "table" then
@@ -545,61 +1095,61 @@ tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, c
         end
         if not skipped then
             type2 = callback2
-            callback4 = "Error: Mimics list is empty or invalid"
+            callback7 = "Error: Mimics list is empty or invalid"
             num = 3
-            type2(callback4, "", num)
+            type2(callback7, "", num)
             return
         end
     end
     type2 = type
-    callback4 = arg2
-    type2 = type2(callback4)
+    callback7 = arg2
+    type2 = type2(callback7)
     if type2 ~= "string" or arg2 == "" then
         type2 = callback2
-        callback4 = "Error: Spider pet not selected"
+        callback7 = "Error: Spider pet not selected"
         num = 3
-        type2(callback4, "", num)
+        type2(callback7, "", num)
         return
     end
     type2 = type
-    callback4 = arg3
-    type2 = type2(callback4)
+    callback7 = arg3
+    type2 = type2(callback7)
     if type2 ~= "string" or arg3 == "" then
         type2 = callback2
-        callback4 = "Error: Eagle pet not selected"
+        callback7 = "Error: Eagle pet not selected"
         num = 3
-        type2(callback4, "", num)
+        type2(callback7, "", num)
         return
     end
     type2 = tonumber
-    callback4 = type3
-    type2 = type2(callback4)
+    callback7 = type3
+    type2 = type2(callback7)
     type3 = type2
     type2 = tonumber
-    callback4 = type4
-    type2 = type2(callback4)
+    callback7 = type4
+    type2 = type2(callback7)
     type4 = type2
     if not type3 or type3 <= 0 then
         type2 = callback2
-        callback4 = "Error: Invalid spider delay, defaulting to 30s"
+        callback7 = "Error: Invalid spider delay, defaulting to 30s"
         num = 3
-        type2(callback4, "", num)
+        type2(callback7, "", num)
         type3 = 30
     end
     if not type4 or type4 <= 0 then
         type2 = callback2
-        callback4 = "Error: Invalid eagle delay, defaulting to 30s"
+        callback7 = "Error: Invalid eagle delay, defaulting to 30s"
         num = 3
-        type2(callback4, "", num)
+        type2(callback7, "", num)
         type4 = 30
     end
     type2 = string
     type2 = type2.match
-    callback4 = arg2
-    type2 = type2(callback4, "({[%w%-]+})")
-    callback4 = string
-    callback4 = callback4.match
-    callback4 = callback4(arg3, "({[%w%-]+})")
+    callback7 = arg2
+    type2 = type2(callback7, "({[%w%-]+})")
+    callback7 = string
+    callback7 = callback7.match
+    callback7 = callback7(arg3, "({[%w%-]+})")
     function num()
         local list = {}
         local v8 = arg
@@ -671,8 +1221,8 @@ tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, c
                     local v8 = fn2()
                     if v8 then
                         if 0 < #v8 then
-                            local v9, v11, v13 = ipairs(v8)
-                            for _, v in v9, v11, v13 do
+                            local v9, v11, v14 = ipairs(v8)
+                            for _, v in v9, v11, v14 do
                                 game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("UnequipPet", v)
                                 task.wait()
                             end
@@ -683,26 +1233,34 @@ tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, c
                         callback2("Missing setup! Check Automations tab -> 9 Pets tech", "", 3)
                         return
                     end
-                    local v12, v14, v15 = ipairs(v10)
-                    for _, v in v12, v14, v15 do
+                    local v12, v15, v18 = ipairs(v10)
+                    for _, v in v12, v15, v18 do
                         game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("EquipPet", v, v3)
                         task.wait()
                     end
                     game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("EquipPet", type2, v3)
+                    task.wait(1)
+                    table.clear(tbl.allowedCancelAnimPets)
+                    local v16 = fn2()
+                    local v13, v17, v19 = ipairs(v16)
+                    for _, v in v13, v17, v19 do
+                        tbl.allowedCancelAnimPets[v] = true
+                    end
                     fn3("Spider delay: ", type3)
                     game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("UnequipPet", type2)
+                    table.clear(tbl.allowedCancelAnimPets)
                 end
             end
             if tbl.techControl.stop then
                 break
             end
-            if callback4 then
+            if callback7 then
                 if not tbl.techControl.stop then
                     local v8 = fn2()
                     if v8 then
                         if 0 < #v8 then
-                            local v9, v11, v13 = ipairs(v8)
-                            for _, v in v9, v11, v13 do
+                            local v9, v11, v14 = ipairs(v8)
+                            for _, v in v9, v11, v14 do
                                 game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("UnequipPet", v)
                                 task.wait()
                             end
@@ -713,14 +1271,22 @@ tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, c
                         callback2("Missing setup! Check Automations tab -> 9 Pets tech", "", 3)
                         return
                     end
-                    local v12, v14, v15 = ipairs(v10)
-                    for _, v in v12, v14, v15 do
+                    local v12, v15, v18 = ipairs(v10)
+                    for _, v in v12, v15, v18 do
                         game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("EquipPet", v, v3)
                         task.wait()
                     end
-                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("EquipPet", callback4, v3)
+                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("EquipPet", callback7, v3)
+                    task.wait(1)
+                    table.clear(tbl.allowedCancelAnimPets)
+                    local v16 = fn2()
+                    local v13, v17, v19 = ipairs(v16)
+                    for _, v in v13, v17, v19 do
+                        tbl.allowedCancelAnimPets[v] = true
+                    end
                     fn3("Eagle delay: ", type4)
-                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("UnequipPet", callback4)
+                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("PetsService", 9000000000):FireServer("UnequipPet", callback7)
+                    task.wait()
                 end
             end
             if tbl.techControl.stop then
@@ -730,6 +1296,7 @@ tbl.loadCustomTeamDropdown = function(arg, arg2, arg3, type3, type4, callback, c
     end)
 end
 tbl.switchToLoadoutWithTech = function(arg, arg2, arg3, arg4, arg5, arg6, arg7)
+    table.clear(tbl.allowedCancelAnimPets)
     local success2, result2 = pcall(function()
         tbl.loadCustomTeamDropdown(arg, arg2, arg3, arg4, arg5, arg6, arg7)
     end)
@@ -738,6 +1305,7 @@ tbl.switchToLoadoutWithTech = function(arg, arg2, arg3, arg4, arg5, arg6, arg7)
     end
 end
 tbl.switchToLoadout = function(arg, arg2, arg3)
+    table.clear(tbl.allowedCancelAnimPets)
     local success2, result2 = pcall(function()
         if arg then
             tbl.loadCustomTeam(arg, arg2, arg3)
@@ -856,7 +1424,7 @@ tbl.eggESPsupport = function()
         end
         if stringValue then
             if stringValue:IsA("StringValue") then
-                if stringValue.Value == localPlayer3.Name then
+                if stringValue.Value == localPlayer2.Name then
                     local objectsPhysical = instance3:FindFirstChild("Objects_Physical")
                     if objectsPhysical then
                         local v6, v8, v9 = ipairs(objectsPhysical:GetChildren())
@@ -915,7 +1483,7 @@ tbl.eggESPsupport = function()
             end
         end
     end
-    warn("No farm found with Owner = " .. localPlayer3.Name)
+    warn("No farm found with Owner = " .. localPlayer2.Name)
 end
 tbl._hideOtherFarmsRunning = false
 tbl._originalFarmParents = {}

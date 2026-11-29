@@ -1,7 +1,7 @@
 return {
     isSafeToPickPlace = true,
     init = function(instance, callback, window, arg, callback2, arg2)
-        local character, v2, str2, str3, instance2, tbl, tbl2, tbl4
+        local character, v2, str2, str3, instance2, tbl, tbl2, tbl4, tbl5
         local function fn2()
             local getgenv2 = getgenv
             getgenv2 = getgenv2()
@@ -82,7 +82,7 @@ return {
         v2 = v2(character3, "Humanoid")
         local UserInputService = game:GetService("UserInputService")
         local RunService = game:GetService("RunService")
-        local tab = window:CreateTab("Main", "home")
+        local tab = window:CreateTab("Main")
         str2 = tab
         local createSection = tab.CreateSection
         createSection(str2, "Player")
@@ -167,7 +167,7 @@ return {
         instance2 = nil
         tbl = nil
         local tbl3 = {W = false, A = false, S = false, D = false}
-        local tbl5 = {Space = false}
+        local tbl6 = {Space = false}
         local inputBegan = UserInputService.InputBegan
         local connect = inputBegan.Connect
         function tbl2(arg3, arg4)
@@ -210,7 +210,7 @@ return {
                 tbl3.D = true
             end
             if arg3.KeyCode == Enum.KeyCode.Space then
-                tbl5.Space = true
+                tbl6.Space = true
             end
         end
         connect3(inputBegan2, tbl2)
@@ -230,13 +230,13 @@ return {
                 tbl3.D = false
             end
             if arg3.KeyCode == Enum.KeyCode.Space then
-                tbl5.Space = false
+                tbl6.Space = false
             end
         end
         connect4(inputEnded2, tbl2)
         local createToggle = tab.CreateToggle
         tbl2 = {}
-        tbl2.Name = "Fly"
+        tbl2.Name = "Fly (no clip)"
         tbl2.CurrentValue = false
         tbl2.Flag = "fly"
         tbl2.Callback = function(arg3)
@@ -259,8 +259,14 @@ return {
                     if not str2 then
                         return
                     end
+                    if not game.Players.LocalPlayer.Character then
+                        return
+                    end
+                    local humanoid = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+                    if not humanoid then
+                        return
+                    end
                     local vector3 = Vector3.new()
-                    local humanoid = character:WaitForChild("Humanoid")
                     local touchEnabled = UserInputService.TouchEnabled
                     if touchEnabled then
                         touchEnabled = not UserInputService.KeyboardEnabled
@@ -278,8 +284,14 @@ return {
                         if tbl3.A then
                             vector3 = vector3 - v7.CFrame.RightVector
                         end
-                        if tbl5.Space then
+                        if tbl6.Space then
                             vector3 = vector3 + Vector3.new(0, 1, 0)
+                        end
+                    else
+                        local moveDirection = humanoid.MoveDirection
+                        if 0 < moveDirection.Magnitude then
+                            local vector32 = Vector3.new(moveDirection.X, 0, moveDirection.Z)
+                            vector3 = Vector3.new(vector32.X, v7.CFrame.LookVector.Y, vector32.Z)
                         end
                     end
                     if 0 < vector3.Magnitude then
@@ -330,7 +342,7 @@ return {
         })
         tbl2 = false
         task.wait()
-        local tbl8 = {
+        local tbl7 = {
             Name = "Enable Auto Rejoin",
             CurrentValue = false,
             Flag = "autoRejoinNew",
@@ -346,8 +358,8 @@ return {
                 end
             end
         end
-        tbl8.Callback = tbl4
-        local toggle = tab:CreateToggle(tbl8)
+        tbl7.Callback = tbl4
+        local toggle = tab:CreateToggle(tbl7)
         local createParagraph3 = tab.CreateParagraph
         tbl4 = {}
         tbl4.Title = "Server Hop:"
@@ -358,57 +370,81 @@ return {
         createDivider2(tbl4)
         tbl4 = tab
         local createButton2 = tab.CreateButton
-        local tbl6 = {Name = "Instant Hop"}
-        tbl6.Callback = function()
+        tbl5 = {}
+        tbl5.Name = "Instant Hop"
+        tbl5.Callback = function()
+            callback("Attempting server hop..", "", 240)
             arg.instantServerHop()
         end
-        createButton2(tbl4, tbl6)
+        createButton2(tbl4, tbl5)
         tbl4 = tab
         local createInput2 = tab.CreateInput
-        local tbl7 = {
-            Name = "Auto Server Hop Delay",
-            CurrentValue = "",
-            PlaceholderText = "seconds",
-            RemoveTextAfterFocusLost = false,
-            Flag = "serverHopDelay",
-        }
-        tbl7.Callback = function(arg3) end
-        local v3 = createInput2(tbl4, tbl7)
+        tbl5 = {}
+        tbl5.Name = "Auto Server Hop Delay"
+        tbl5.CurrentValue = ""
+        tbl5.PlaceholderText = "seconds"
+        tbl5.RemoveTextAfterFocusLost = false
+        tbl5.Flag = "serverHopDelay"
+        tbl5.Callback = function(arg3) end
+        local v3 = createInput2(tbl4, tbl5)
         tbl4 = false
+        tbl5 = nil
         task.wait()
         local createToggle2 = tab.CreateToggle
-        local tbl9 = {
+        local tbl8 = {
             Name = "Enable Auto Server Hop",
             CurrentValue = false,
-            Flag = "autoServerHopNew",
+            Flag = "autoServerHopNew2",
         }
-        tbl9.Callback = function(arg3)
-            task.wait()
-            local now = tick()
-            while true do
-                if getgenv().ConfigLoaded then
-                    break
-                end
-                if 10 <= tick() - now then
-                    callback("Auto Server Hop failed", "Please rejoin", 5)
-                    break
-                end
-                task.wait(0.5)
-            end
+        tbl8.Callback = function(arg3)
             tbl4 = arg3
-            task.wait()
-            if tbl4 == true then
-                local num4 = tonumber(v3.CurrentValue)
-                if num4 and 0 < num4 then
-                    callback("Server hopping in:" .. tostring(num4) .. " seconds", "", 3)
-                    task.wait(num4)
-                    if tbl4 == true then
-                        arg.instantServerHop()
+            if tbl4 then
+                if tbl5 then
+                    return
+                end
+                local now = tick()
+                while true do
+                    if getgenv().ConfigLoaded then
+                        break
                     end
+                    if 240 <= tick() - now then
+                        callback("Auto Server Hop failed", "Please rejoin", 5)
+                        break
+                    end
+                    task.wait(0.5)
+                end
+                task.wait(3)
+                callback("Auto Server Hop Enabled", "", 5)
+                local v7 = task.spawn(function()
+                    while true do
+                        if not tbl4 then
+                            break
+                        end
+                        local num4 = tonumber(v3.CurrentValue)
+                        if num4 and 0 < num4 then
+                            callback("Server hopping in:" .. tostring(num4) .. " seconds", "", 3)
+                            task.wait(num4)
+                            if not tbl4 then
+                                break
+                            end
+                            callback("Attempting server hop..", "", 240)
+                            arg.instantServerHopDesc()
+                        else
+                            task.wait(2)
+                        end
+                        task.wait(1)
+                    end
+                    tbl5 = nil
+                end)
+                tbl5 = v7
+            else
+                tbl4 = false
+                if tbl5 then
+                    tbl5 = nil
                 end
             end
         end
-        local v12 = createToggle2(tab, tbl9)
+        local v12 = createToggle2(tab, tbl8)
         local createDivider3 = tab.CreateDivider
         createDivider3(tab)
         local inputBegan3 = UserInputService.InputBegan

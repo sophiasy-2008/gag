@@ -1,14 +1,22 @@
+--[[ ZeroVector Premium Report
+  Services: ReplicatedStorage
+  Remotes: ReplicatedStorage.GameEvents.PetsService:FireServer
+  Worth a look:
+    Writes files (writefile)
+    Shares globals with other scripts (getgenv)
+    Deletes files (delfile)
+]]
 return {
     init = function(arg, callback, window, arg2, arg3, arg4, arg5, arg6, callback2, arg7, arg8, arg9, arg10, arg11, arg12)
-        local str, str2, isfolder2, v3, v4, v5
+        local tab2, value2, isfolder2, v3, v4, v5
         local createTab = window.CreateTab
-        local tab = createTab(window, "Loadouts", "binary")
-        str = tab
+        local tab = createTab(window, "Loadouts")
+        tab2 = tab
         local createSection = tab.CreateSection
-        createSection(str, "Save custom team")
+        createSection(tab2, "Save custom team")
         local str4 = "BeastHub"
-        str = ""
-        str2 = nil
+        tab2 = ""
+        value2 = nil
         isfolder2 = isfolder
         v3 = str4
         isfolder2 = isfolder2(v3)
@@ -40,7 +48,7 @@ return {
             if not arg13 then
                 v7 = ""
             end
-            str = tostring(v7)
+            tab2 = tostring(v7)
         end
         tbl.Callback = v4
         isfolder2(v3, tbl)
@@ -81,11 +89,11 @@ return {
         createButton(tab, {
             Name = "Save current team",
             Callback = function()
-                if str == "" then
+                if tab2 == "" then
                     callback("Invalid name", "Enter a loadout name", 3)
                     return
                 end
-                local text = str4 .. "/" .. str .. ".txt"
+                local text = str4 .. "/" .. tab2 .. ".txt"
                 local v7 = v3()
                 local str3 = ""
                 if v7 then
@@ -97,7 +105,7 @@ return {
                 if v7 then
                     if 0 < #v7 then
                         writefile(text, str3)
-                        callback("Saved " .. str, "", 3)
+                        callback("Saved " .. tab2, "", 3)
                         refreshLoadouts()
                     end
                 else
@@ -143,7 +151,7 @@ return {
                 if v == "table" then
                     value = value[1]
                 end
-                str2 = value
+                value2 = value
                 local env = getgenv()
                 local preloadedCustomLoadouts = env.preloadedCustomLoadouts
                 local v6 = preloadedCustomLoadouts[value]
@@ -224,15 +232,17 @@ return {
         tab:CreateButton({
             Name = "Load",
             Callback = function()
-                if not str2 then
+                if not value2 then
                     callback("No loadout selected", "", 3)
                     return
                 end
-                local v7 = fn2(str2)
+                local v7 = fn2(value2)
                 if #v7 == 0 then
                     callback("Empty loadout", "", 3)
                     return
                 end
+                arg12.isSafeToPickPlace = false
+                task.wait(0.5)
                 local v8 = v3()
                 if v8 then
                     if 0 < #v8 then
@@ -249,30 +259,32 @@ return {
                     game:GetService("ReplicatedStorage"):WaitForChild("GameEvents"):WaitForChild("PetsService"):FireServer("EquipPet", v, v10)
                     task.wait()
                 end
-                callback("Loaded " .. str2, "", 3)
+                arg12.isSafeToPickPlace = true
+                task.wait()
+                callback("Loaded " .. value2, "", 3)
             end,
         })
         tab:CreateButton({
             Name = "Delete Loadout",
             Callback = function()
-                local v = str2
-                if not v then
-                    v = callback
-                    v("No loadout selected", "", 3)
+                local callback3 = value2
+                if not callback3 then
+                    callback3 = callback
+                    callback3("No loadout selected", "", 3)
                     return
                 end
-                v = str4
-                v = v .. "/" .. str2 .. ".txt"
-                if not isfile(v) then
+                callback3 = str4
+                callback3 = callback3 .. "/" .. value2 .. ".txt"
+                if not isfile(callback3) then
                     callback("File does not exist", "", 3)
                     return
                 end
                 local success, result = pcall(function()
-                    delfile(v)
+                    delfile(callback3)
                 end)
                 if success then
-                    callback("Deleted " .. str2, "", 3)
-                    str2 = nil
+                    callback("Deleted " .. value2, "", 3)
+                    value2 = nil
                     v4:Set({Title = "File name", Content = "None"})
                     refreshLoadouts()
                 else

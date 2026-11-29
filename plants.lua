@@ -1,30 +1,30 @@
 --[[ ZeroVector Premium Report
   Services: ReplicatedStorage, Players
-  Remotes: ReplicatedStorage.GameEvents.Sell_Inventory:FireServer, ReplicatedStorage.GameEvents.Crops.Collect:FireServer, ReplicatedStorage.GameEvents.Remove_Item:FireServer, ReplicatedStorage.GameEvents.Plant_RE:FireServer, ReplicatedStorage.GameEvents.Water_RE:FireServer, ReplicatedStorage.GameEvents.ReclaimerService_RE:FireServer, favoriteItem:FireServer
+  Remotes: ReplicatedStorage.GameEvents.Sell_Inventory:FireServer, ReplicatedStorage.GameEvents.Crops.Collect:FireServer, ReplicatedStorage.GameEvents.Remove_Item:FireServer, ReplicatedStorage.GameEvents.Plant_RE:FireServer, ReplicatedStorage.GameEvents.Water_RE:FireServer, ReplicatedStorage.GameEvents.ReclaimerService_RE:FireServer, ReplicatedStorage.GameEvents.TrowelRemote:InvokeServer, favoriteItem:FireServer
   Worth a look:
     Shares globals with other scripts (getgenv)
 ]]
 return {
-    init = function(arg, callback, window, arg2, arg3, arg4, callback2, callback4, callback3, arg6, arg7, arg8, arg9, arg10)
-        local flag3, flag4, callback5, tab2, tab3, tbl3, flag5, v5, tab4, callback6, tbl8, tbl9, tbl10, tbl11, tbl13, tbl15, tbl19, str7, createToggle3, tbl20, tbl21, tbl22, tbl23, tab5, callback7, tbl25, list, tbl26, tbl27, tbl28, callback8, tbl30, tbl31, tbl32, callback9, tbl34, tbl35, tbl36, tbl37, tbl38, tbl39, tbl40, tbl41, tbl42, tbl43, tbl44, tbl45, tbl46, tbl47, tbl48, tab6, tab7, callback10, tbl51
+    init = function(arg, callback, window, arg2, arg3, callback2, callback3, callback5, callback4, arg5, arg6, arg7, arg8, arg9, arg10)
+        local flag5, flag, callback6, tab2, tab3, tbl3, tbl6, flag2, v5, tab4, callback7, tbl8, tbl9, tbl10, createToggle2, tbl11, tbl13, tbl15, tbl19, str6, createToggle4, tbl20, tbl21, tbl22, tbl23, tab5, callback8, tbl25, callback9, tbl27, tbl28, tbl29, callback10, tbl31, tbl32, tbl33, callback11, tbl35, tbl36, tbl37, callback12, tbl39, tbl40, tab6, callback13, str10, tbl41, tbl42, tbl43, tbl44, tbl45, tbl46, tbl47, tbl48, tbl49, tbl50, tbl51, callback14, tab7, tab8, callback15, tbl55
         local createTab = window.CreateTab
-        local tab = createTab(window, "Plants", "leaf")
-        local instance3 = callback4()
-        flag3 = false
-        flag4 = false
+        local tab = createTab(window, "Plants")
+        local instance3 = callback5()
+        flag5 = false
+        flag = false
         local onClientEvent = game:GetService("ReplicatedStorage").GameEvents.Notification.OnClientEvent
         local connect = onClientEvent.Connect
         connect(onClientEvent, function(arg11)
             if typeof(arg11) == "string" then
                 if arg11:lower():find("max backpack space! go sell!") then
-                    flag3 = true
-                    flag4 = true
+                    flag5 = true
+                    flag = true
                 end
             end
         end)
         local function fn(name)
-            local v, v16, v17 = ipairs(game.Players.LocalPlayer:WaitForChild("Backpack"):GetChildren())
-            for _, tool in v, v16, v17 do
+            local v, v17, v18 = ipairs(game.Players.LocalPlayer:WaitForChild("Backpack"):GetChildren())
+            for _, tool in v, v17, v18 do
                 if tool:IsA("Tool") then
                     if tool.Name == name then
                         game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
@@ -41,34 +41,34 @@ return {
             end
             return module
         end
-        local v24 = fn3()
+        local v40 = fn3()
         local fn2 = function(arg11)
             if typeof(arg11) ~= "table" then
                 return {}
             end
-            local list2 = {}
-            local v, v16, v17 = pairs(arg11)
-            for k in v, v16, v17 do
-                table.insert(list2, tostring(k))
+            local list = {}
+            local v, v17, v18 = pairs(arg11)
+            for k in v, v17, v18 do
+                table.insert(list, tostring(k))
             end
-            table.sort(list2)
-            return list2
+            table.sort(list)
+            return list
         end
-        callback5 = v24
-        local v3 = fn2(callback5)
-        callback5 = tab.CreateSection
-        callback5(tab, "Auto Collect Fruit")
-        callback5 = {}
+        callback6 = v40
+        local v3 = fn2(callback6)
+        callback6 = tab.CreateSection
+        callback6(tab, "Auto Collect Fruit")
+        callback6 = {}
         tab2 = tab
         local createDropdown = tab.CreateDropdown
         local v7 = createDropdown(tab2, {
             Name = "Select Fruit",
-            Options = arg9,
+            Options = arg8,
             CurrentOption = {},
             MultipleOptions = true,
             Flag = "selectedFruit_autoCollect",
             Callback = function(value)
-                callback5 = value
+                callback6 = value
             end,
         })
         tab2 = nil
@@ -81,35 +81,35 @@ return {
             if tab2 then
                 task.cancel(tab2)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v7:Refresh(list2)
-                v7:Set(callback5)
+                v7:Refresh(list)
+                v7:Set(callback6)
             end)
-            tab2 = v16
+            tab2 = v17
         end
         tbl.Callback = tab3
         tab:CreateInput(tbl)
         local tbl2 = {Name = "Select all fruits"}
         function tab3()
-            if arg9 then
-                local list2 = {}
-                local v16, v17, v18 = ipairs(arg9)
-                for _, v in v16, v17, v18 do
-                    table.insert(list2, v)
+            if arg8 then
+                local list = {}
+                local v17, v18, v19 = ipairs(arg8)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
                 end
-                v7:Set(list2)
+                v7:Set(list)
             end
         end
         tbl2.Callback = tab3
@@ -126,20 +126,20 @@ return {
             if typeof(variantNames) ~= "table" then
                 return nil
             end
-            local list2 = {}
-            local v16, v17, v18 = pairs(variantNames)
-            for _, v in v16, v17, v18 do
+            local list = {}
+            local v17, v18, v19 = pairs(variantNames)
+            for _, v in v17, v18, v19 do
                 if typeof(v) == "string" then
-                    table.insert(list2, v)
+                    table.insert(list, v)
                 end
             end
-            return list2
+            return list
         end
-        local v25 = fn4()
+        local v41 = fn4()
         tab3 = tab
         local createDropdown2 = tab.CreateDropdown
         local tbl5 = {Name = "Select Variant"}
-        tbl5.Options = v25
+        tbl5.Options = v41
         tbl3 = {}
         tbl5.CurrentOption = tbl3
         tbl5.MultipleOptions = true
@@ -151,97 +151,105 @@ return {
         tab3 = {}
         tbl3 = tab
         local createDropdown3 = tab.CreateDropdown
-        local tbl6 = {Name = "Select Mutation"}
-        tbl6.Options = v3
-        local tbl12 = {}
-        tbl6.CurrentOption = tbl12
-        tbl6.MultipleOptions = true
-        tbl6.Flag = "selectedFruitMutation_autoCollect"
-        tbl6.Callback = function(arg11)
+        local tbl12 = {Name = "Select Mutation"}
+        tbl12.Options = v3
+        local tbl14 = {}
+        tbl12.CurrentOption = tbl14
+        tbl12.MultipleOptions = true
+        tbl12.Flag = "selectedFruitMutation_autoCollect"
+        tbl12.Callback = function(arg11)
             tab3 = arg11
         end
-        local v10 = createDropdown3(tbl3, tbl6)
+        local v10 = createDropdown3(tbl3, tbl12)
         tbl3 = nil
         local createInput3 = tab.CreateInput
-        local tbl52 = {
-            Name = "Search mutation",
-            PlaceholderText = "mutation",
-            RemoveTextAfterFocusLost = false,
-        }
-        tbl52.Callback = function(arg11)
+        tbl6 = {}
+        tbl6.Name = "Search mutation"
+        tbl6.PlaceholderText = "mutation"
+        tbl6.RemoveTextAfterFocusLost = false
+        tbl6.Callback = function(arg11)
             if tbl3 then
                 task.cancel(tbl3)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = v3
+                    list = v3
                 else
-                    local v17, v18, v19 = ipairs(v3)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(v3)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v10:Refresh(list2)
+                v10:Refresh(list)
                 v10:Set(tab3)
             end)
-            tbl3 = v16
+            tbl3 = v17
         end
-        createInput3(tab, tbl52)
+        createInput3(tab, tbl6)
         local createButton3 = tab.CreateButton
-        local tbl53 = {Name = "Select all mutations"}
-        tbl53.Callback = function()
+        tbl6 = {}
+        tbl6.Name = "Select all mutations"
+        tbl6.Callback = function()
             if v3 then
-                local list2 = {}
-                local v16, v17, v18 = ipairs(v3)
-                for _, v in v16, v17, v18 do
-                    table.insert(list2, v)
+                local list = {}
+                local v17, v18, v19 = ipairs(v3)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
                 end
-                v10:Set(list2)
+                v10:Set(list)
             end
         end
-        createButton3(tab, tbl53)
+        createButton3(tab, tbl6)
         local createButton4 = tab.CreateButton
-        local tbl54 = {Name = "Clear mutation"}
-        tbl54.Callback = function()
+        tbl6 = {}
+        tbl6.Name = "Clear mutation"
+        tbl6.Callback = function()
             v10:Set({})
         end
-        createButton4(tab, tbl54)
+        createButton4(tab, tbl6)
         local createDropdown4 = tab.CreateDropdown
-        local tbl55 = {Name = "Below kg or Above kg"}
-        local tbl14 = {[1] = "Below", [2] = "Above"}
-        tbl55.Options = tbl14
-        local tbl16 = {[1] = "Above"}
-        tbl55.CurrentOption = tbl16
-        tbl55.MultipleOptions = false
-        tbl55.Flag = "selectedFruitBelowOrAbove_autoCollect"
-        tbl55.Callback = function(arg11) end
-        local v11 = createDropdown4(tab, tbl55)
+        tbl6 = {}
+        tbl6.Name = "Below kg or Above kg"
+        tbl6.Options = {"Below", "Above"}
+        tbl6.CurrentOption = {"Above"}
+        tbl6.MultipleOptions = false
+        tbl6.Flag = "selectedFruitBelowOrAbove_autoCollect"
+        tbl6.Callback = function(arg11) end
+        local v11 = createDropdown4(tab, tbl6)
+        tbl6 = tab
         local createInput4 = tab.CreateInput
-        local tbl17 = {
+        local tbl56 = {
             Name = "KG",
             CurrentValue = "0",
             PlaceholderText = "number",
             RemoveTextAfterFocusLost = false,
             Flag = "autoCollect_kg",
         }
-        tbl17.Callback = function(arg11) end
-        local v12 = createInput4(tab, tbl17)
+        tbl56.Callback = function(arg11) end
+        local v12 = createInput4(tbl6, tbl56)
+        tbl6 = 0.1
         local createInput = tab.CreateInput
-        local tbl18 = {
+        local tbl16 = {
             Name = "Delay to Collect",
             CurrentValue = "0",
             PlaceholderText = "number",
             RemoveTextAfterFocusLost = false,
             Flag = "delayToCollectFruits",
         }
-        function flag5(arg11)
+        function flag2(arg11)
+            local num = tonumber(arg11)
+            if num then
+                tbl6 = num
+            else
+                tbl6 = 0.1
+            end
         end
-        tbl18.Callback = flag5
-        local v26 = createInput(tab, tbl18)
+        tbl16.Callback = flag2
+        local v42 = createInput(tab, tbl16)
         local function fn8(name)
             local localPlayer = game:GetService("Players").LocalPlayer
             local character = localPlayer.Character
@@ -270,35 +278,35 @@ return {
             fn8("Steven")
             task.wait(1)
             local v = pcall(function()
-                local tbl57 = {}
-                game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Sell_Inventory", 9000000000):FireServer(unpack(tbl57))
+                local tbl58 = {}
+                game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Sell_Inventory", 9000000000):FireServer(unpack(tbl58))
             end)
             if v then
                 task.wait(0.5)
                 humanoidRootPart.CFrame = cframe
             end
         end
-        flag5 = false
+        flag2 = false
         v5 = nil
         tab4 = tab
         local createToggle = tab.CreateToggle
-        callback6 = {}
-        callback6.Name = "Auto Sell All fruits When Full"
-        callback6.CurrentValue = false
-        callback6.Flag = "autoSellWhenFull"
+        callback7 = {}
+        callback7.Name = "Auto Sell All fruits When Full"
+        callback7.CurrentValue = false
+        callback7.Flag = "autoSellWhenFull"
         function tbl8(arg11)
-            flag5 = arg11
-            if flag5 then
+            flag2 = arg11
+            if flag2 then
                 if v5 then
                     return
                 end
                 local v = task.spawn(function()
                     while true do
-                        if not flag5 then
+                        if not flag2 then
                             break
                         end
-                        if flag4 then
-                            flag4 = false
+                        if flag then
+                            flag = false
                             fn9()
                         end
                         task.wait(2)
@@ -307,33 +315,33 @@ return {
                 end)
                 v5 = v
             else
-                flag5 = false
+                flag2 = false
                 if v5 then
                     v5 = nil
                 end
             end
         end
-        callback6.Callback = tbl8
-        createToggle(tab4, callback6)
+        callback7.Callback = tbl8
+        createToggle(tab4, callback7)
         tab4 = tab
-        local createToggle2 = tab.CreateToggle
-        callback6 = {}
-        callback6.Name = "Stop collect when full"
-        callback6.CurrentValue = false
-        callback6.Flag = "stopCollectWhenFull"
+        local createToggle3 = tab.CreateToggle
+        callback7 = {}
+        callback7.Name = "Stop collect when full"
+        callback7.CurrentValue = false
+        callback7.Flag = "stopCollectWhenFull"
         function tbl8(arg11)
         end
-        callback6.Callback = tbl8
-        local v13 = createToggle2(tab4, callback6)
-        callback6 = tab
+        callback7.Callback = tbl8
+        local v13 = createToggle3(tab4, callback7)
+        callback7 = tab
         tab4 = tab.CreateParagraph
         tbl8 = {}
         tbl8.Title = "Rest Collect:"
         tbl8.Content = "Set duration for collection and set delay for next collection. Set 0 or blank if you don't want to use delays. Example: 30sec duration and 30sec delay. It will collect fruits for 30seconds, then stop collect for 30seconds, and then go back to collection again"
-        tab4(callback6, tbl8)
+        tab4(callback7, tbl8)
         tab4 = nil
         tbl8 = tab
-        callback6 = tab.CreateInput
+        callback7 = tab.CreateInput
         tbl9 = {}
         tbl9.Name = "Collect Duration"
         tbl9.CurrentValue = ""
@@ -349,8 +357,8 @@ return {
             end
         end
         tbl9.Callback = tbl10
-        callback6(tbl8, tbl9)
-        callback6 = nil
+        callback7(tbl8, tbl9)
+        callback7 = nil
         tbl9 = tab
         tbl8 = tab.CreateInput
         tbl10 = {}
@@ -359,335 +367,632 @@ return {
         tbl10.PlaceholderText = "seconds"
         tbl10.RemoveTextAfterFocusLost = false
         tbl10.Flag = "collectDelay"
-        tbl10.Callback = function(arg11)
+        function createToggle2(arg11)
             local num = tonumber(arg11)
             if num then
-                callback6 = num
+                callback7 = num
             else
-                callback6 = 0
+                callback7 = 0
             end
         end
+        tbl10.Callback = createToggle2
         tbl8(tbl9, tbl10)
         tbl8 = false
         tbl9 = nil
-        tbl10 = tab.CreateToggle
+        tbl10 = 0
+        createToggle2 = tab.CreateToggle
         tbl11 = {}
-        tbl11.Name = "Auto Collect Fruit"
+        tbl11.Name = "Auto Collect Fruit V2.2"
         tbl11.CurrentValue = false
-        tbl11.Flag = "autoCollectFruit"
+        tbl11.Flag = "autoCollectFruitV2"
         tbl11.Callback = function(arg11)
-            local v16, getgenv3, getgenv4, getgenv5, getgenv6, num, getgenv2, callback11, str10, callback12
-            tbl8 = arg11
-            v16 = tbl8
-            if v16 then
-                flag3 = false
-                v16 = tbl9
-                if v16 then
-                    return
+            local flag3, getgenv2, callback16, str12, num, v17, getgenv3, v19, callback17
+            if not arg11 then
+                tbl8 = false
+                flag3 = tbl10
+                flag3 = flag3 + 1
+                tbl10 = flag3
+                flag3 = nil
+                tbl9 = flag3
+                return
+            end
+            flag3 = tbl9
+            if flag3 then
+                return
+            end
+            tbl8 = true
+            flag3 = tbl10
+            flag3 = flag3 + 1
+            tbl10 = flag3
+            flag3 = tbl10
+            tbl9 = true
+            flag5 = false
+            local now = tick()
+            while true do
+                getgenv2 = getgenv
+                getgenv2 = getgenv2()
+                getgenv2 = getgenv2.ConfigLoaded
+                if getgenv2 then
+                    break
                 end
-                v16 = nil
-                getgenv3 = nil
-                getgenv4 = nil
-                getgenv5 = nil
-                num = nil
-                local now = tick()
-                while true do
-                    getgenv2 = getgenv
-                    getgenv2 = getgenv2()
-                    getgenv2 = getgenv2.ConfigLoaded
-                    if getgenv2 then
-                        break
+                getgenv2 = tick
+                getgenv2 = getgenv2()
+                getgenv2 = getgenv2 - now
+                if 10 <= getgenv2 then
+                    getgenv2 = callback
+                    callback16 = "Auto collect fruits failed to load, please rejoin"
+                    str12 = ""
+                    num = 5
+                    getgenv2(callback16, str12, num)
+                    getgenv2 = tbl10
+                    if flag3 == getgenv2 then
+                        tbl8 = false
+                        getgenv2 = nil
+                        tbl9 = getgenv2
                     end
-                    getgenv2 = tick
-                    getgenv2 = getgenv2()
-                    getgenv2 = getgenv2 - now
-                    if 10 <= getgenv2 then
-                        callback11 = callback
-                        str10 = "Auto collect fruits failed to load, please rejoin"
-                        callback12 = ""
-                        callback11(str10, callback12, 5)
-                        break
-                    end
-                    callback11 = task
-                    callback11 = callback11.wait
-                    str10 = 0.5
-                    callback11(str10)
+                    return
                 end
                 getgenv2 = task
                 getgenv2 = getgenv2.wait
-                getgenv2(1)
-                getgenv2 = typeof
-                callback11 = v16
-                getgenv2 = getgenv2(callback11)
-                if getgenv2 ~= "table" or not v16 then
-                    getgenv2 = {}
-                    v16 = getgenv2
-                end
-                getgenv2 = v8
-                do
-                    local skipped = false
-                    if getgenv2 then
-                        getgenv2 = v8
-                        getgenv2 = getgenv2.CurrentOption
-                        if getgenv2 then
-                            skipped = true
-                            if not skipped then
-                                getgenv3 = getgenv2 or getgenv3
-                            end
-                        end
-                    end
-                    if not skipped then
-                        getgenv2 = {}
-                        getgenv3 = getgenv2
-                    end
-                end
-                getgenv2 = v10
-                do
-                    local skipped = false
-                    if getgenv2 then
-                        getgenv2 = v10
-                        getgenv2 = getgenv2.CurrentOption
-                        if getgenv2 then
-                            skipped = true
-                            if not skipped then
-                                getgenv4 = getgenv2 or getgenv4
-                            end
-                        end
-                    end
-                    if not skipped then
-                        getgenv2 = {}
-                        getgenv4 = getgenv2
-                    end
-                end
-                getgenv2 = v11
-                getgenv5 = getgenv2 or getgenv5
+                callback16 = 0.5
+                getgenv2(callback16)
+            end
+            getgenv2 = task
+            getgenv2 = getgenv2.wait
+            getgenv2(1)
+            getgenv2 = tbl8
+            do
+                local skipped = false
                 if getgenv2 then
-                    getgenv2 = v11
-                    getgenv5 = getgenv2.CurrentOption
+                    getgenv2 = tbl10
+                    if flag3 == getgenv2 then
+                        skipped = true
+                    end
                 end
-                getgenv2 = tonumber
-                callback11 = v12
-                if callback11 then
-                    callback11 = tonumber
-                    str10 = v12
-                    str10 = str10.CurrentValue
-                    callback11 = callback11(str10)
+                if not skipped then
+                    return
                 end
-                getgenv2 = getgenv2(callback11)
-                getgenv6 = getgenv2
-                getgenv2 = typeof
-                callback11 = num
-                getgenv2 = getgenv2(callback11)
-                if getgenv2 ~= "number" or not num then
-                    num = 0
+            end
+            getgenv2 = v7
+            if getgenv2 then
+                getgenv2 = v7
+                getgenv2 = getgenv2.CurrentOption
+            end
+            callback16 = typeof
+            str12 = getgenv2
+            callback16 = callback16(str12)
+            if callback16 ~= "table" or not getgenv2 then
+                callback16 = {}
+                getgenv2 = callback16
+            end
+            callback16 = v8
+            do
+                local skipped = false
+                if callback16 then
+                    callback16 = v8
+                    callback16 = callback16.CurrentOption
+                    if callback16 then
+                        skipped = true
+                    end
                 end
-                getgenv2 = #getgenv3
-                if getgenv2 == 0 then
-                    getgenv2 = {}
-                    callback11 = nil
-                    getgenv2[1] = callback11
-                    getgenv3 = getgenv2
+                if not skipped then
+                    callback16 = {}
                 end
-                getgenv2 = #getgenv4
-                if getgenv2 == 0 then
-                    getgenv2 = {}
-                    callback11 = nil
-                    getgenv2[1] = callback11
-                    getgenv4 = getgenv2
+            end
+            str12 = v10
+            do
+                local skipped = false
+                if str12 then
+                    str12 = v10
+                    str12 = str12.CurrentOption
+                    if str12 then
+                        skipped = true
+                    end
                 end
-                function getgenv2(arg12, arg13)
-                    if not arg13 or #arg13 == 0 or arg13[1] == nil then
+                if not skipped then
+                    str12 = {}
+                end
+            end
+            num = v11
+            if num then
+                num = v11
+                num = num.CurrentOption
+            end
+            local v29 = v12
+            if v29 then
+                v17 = v12
+                v17 = v17.CurrentValue
+                v29 = tonumber(v17)
+            end
+            local num5 = tonumber(v29)
+            v17 = callback16
+            if typeof(v17) ~= "table" then
+                callback16 = {}
+            end
+            v17 = str12
+            if typeof(v17) ~= "table" then
+                str12 = {}
+            end
+            v17 = num
+            if typeof(v17) ~= "table" then
+                num = {}
+            end
+            if #callback16 == 0 then
+                v17 = nil
+                callback16 = {v17}
+            end
+            if #str12 == 0 then
+                v17 = nil
+                str12 = {v17}
+            end
+            local tbl58 = {}
+            v17 = ipairs
+            getgenv3 = getgenv2
+            v17, getgenv3, v19 = v17(getgenv3)
+            for _, v in v17, getgenv3, v19 do
+                tbl58[v] = true
+                tbl58["Easter " .. v] = true
+                tbl58["Halloween " .. v] = true
+            end
+            function v17(arg12, arg13)
+                if not arg13 or #arg13 == 0 or arg13[1] == nil then
+                    return true
+                end
+                local v22, v23, v24 = ipairs(arg13)
+                for _, v in v22, v23, v24 do
+                    if arg12:GetAttribute(v) then
                         return true
                     end
-                    local v27, v28, v29 = ipairs(arg13)
-                    for _, v in v27, v28, v29 do
-                        if arg12:GetAttribute(v) then
-                            return true
-                        end
-                    end
+                end
+                return false
+            end
+            function getgenv3(instance, arg12)
+                if not arg12 or #arg12 == 0 or arg12[1] == nil then
+                    return true
+                end
+                local variant = instance:FindFirstChild("Variant")
+                if not variant then
                     return false
                 end
-                function callback11(instance, arg12)
-                    if not arg12 or #arg12 == 0 or arg12[1] == nil then
+                local v22, v23, v24 = ipairs(arg12)
+                for _, v in v22, v23, v24 do
+                    if variant.Value == v then
                         return true
                     end
-                    local variant = instance:FindFirstChild("Variant")
-                    if not variant then
-                        return false
-                    end
-                    local v27, v28, v29 = ipairs(arg12)
-                    for _, v in v27, v28, v29 do
-                        if variant.Value == v then
-                            return true
-                        end
-                    end
+                end
+                return false
+            end
+            function v19(instance, arg12, arg13)
+                if not instance then
                     return false
                 end
-                function str10(instance, arg12, arg13)
-                    if not instance then
-                        return false
-                    end
-                    if not arg12 or #arg12 == 0 then
-                        return true
-                    end
-                    if not arg13 then
-                        return false
-                    end
-                    local weight = instance:FindFirstChild("Weight")
-                    if not weight then
-                        return false
-                    end
-                    local num4 = tonumber(weight.Value)
-                    if not num4 then
-                        return false
-                    end
-                    local v = arg12[1]
-                    if v == "Above" then
-                        return arg13 < num4
-                    elseif v == "Below" then
-                        return arg13 > num4
-                    else
-                        return false
+                if not arg12 or #arg12 == 0 then
+                    return true
+                end
+                if not arg13 then
+                    return false
+                end
+                local weight = instance:FindFirstChild("Weight")
+                if not weight then
+                    return false
+                end
+                local num2 = tonumber(weight.Value)
+                if not num2 then
+                    return false
+                end
+                local v = arg12[1]
+                if v == "Above" then
+                    return arg13 < num2
+                elseif v == "Below" then
+                    return arg13 > num2
+                end
+                return false
+            end
+            local function fn10(arg12)
+                local isMatch = #getgenv2 == 0
+                local isMatch2 = isMatch or v
+                if isMatch then
+                    isMatch2 = getgenv3(arg12, callback16)
+                    if isMatch2 then
+                        isMatch2 = v17(arg12, str12)
+                        if isMatch2 then
+                            isMatch2 = v19(arg12, num, num5)
+                        end
                     end
                 end
-                callback12 = os
-                callback12 = callback12.clock
-                callback12 = callback12()
-                local v22 = task.spawn(function()
+                return isMatch2
+            end
+            callback17 = os
+            callback17 = callback17.clock
+            callback17 = callback17()
+            local v30 = task.spawn(function()
+                local num2, num3, num4, instance
+                local list = {}
+                local list2 = {}
+                local list3 = {}
+                local list4 = {}
+                local list5 = {}
+                local list6 = {}
+                local list7 = {}
+                local list8 = {}
+                local list9 = {}
+                local list10 = {}
+                local list11 = {}
+                num2 = 1
+                num3 = 1
+                num4 = 0
+                instance = nil
+                local function fn5(arg12)
+                    table.insert(list, arg12)
+                    return arg12
+                end
+                local function fn11(arg12, arg13, arg14)
+                    if not arg12 or list5[arg12] then
+                        return
+                    end
+                    list5[arg12] = {Plant = arg13, FruitsFolder = arg14}
+                    local v35 = list6[arg13]
+                    if not v35 then
+                        v35 = {}
+                    end
+                    list6[arg13] = v35
+                    list6[arg13][arg12] = true
+                    table.insert(list7, arg12)
+                    list8[arg12] = #list7
+                end
+                local function fn12(arg12)
+                    local v = list5[arg12]
+                    if v then
+                        local v35 = list6[v.Plant]
+                        if v35 then
+                            v35[arg12] = nil
+                            if not next(v35) then
+                                list6[v.Plant] = nil
+                            end
+                        end
+                    end
+                    local v36 = list8[arg12]
+                    if v36 then
+                        local v35 = list7[#list7]
+                        list7[v36] = v35
+                        list8[v35] = v36
+                        list7[#list7] = nil
+                        list8[arg12] = nil
+                        if num2 > #list7 then
+                            num2 = 1
+                        end
+                    end
+                    list5[arg12] = nil
+                    list10[arg12] = nil
+                    list11[arg12] = nil
+                end
+                local function fn13(arg12)
+                    local v = list6[arg12]
+                    if v then
+                        while true do
+                            local v35 = next(v)
+                            if not v35 then
+                                break
+                            end
+                            fn12(v35)
+                        end
+                    end
+                end
+                local function fn6(arg12, arg13)
+                    if not arg12 or list10[arg12] or list11[arg12] then
+                        return
+                    end
+                    list10[arg12] = true
+                    num4 = num4 + 1
+                    list9[num4] = {Instance = arg12, Data = arg13}
+                end
+                local function fn14(arg12, instance2)
+                    if list3[arg12] then
+                        local v, v36, v38 = ipairs(list3[arg12])
+                        for _, connection in v, v36, v38 do
+                            connection:Disconnect()
+                        end
+                        list3[arg12] = nil
+                    end
+                    fn13(arg12)
+                    if not instance2 then
+                        fn11(arg12, arg12, nil)
+                        return
+                    end
+                    local v35, v37, v43 = ipairs(instance2:GetChildren())
+                    for _, v in v35, v37, v43 do
+                        fn11(v, arg12, instance2)
+                    end
+                    local connection2 = instance2.ChildAdded:Connect(function(child)
+                        fn11(child, arg12, instance2)
+                    end)
+                    local connection3 = instance2.ChildRemoved:Connect(function(child)
+                        fn12(child)
+                    end)
+                    list3[arg12] = {connection2, connection3}
+                end
+                local function fn15(instance2)
+                    if list4[instance2] then
+                        return
+                    end
+                    if not instance2:IsA("Model") then
+                        if not instance2:IsA("Folder") then
+                            return
+                        end
+                    end
+                    list4[instance2] = true
+                    list2[instance2] = {}
+                    fn14(instance2, instance2:FindFirstChild("Fruits"))
+                    local connection = instance2.ChildAdded:Connect(function(child)
+                        if child.Name == "Fruits" then
+                            fn14(instance2, child)
+                        end
+                    end)
+                    local connection2 = instance2.ChildRemoved:Connect(function(child)
+                        if child.Name == "Fruits" then
+                            fn14(instance2, nil)
+                        end
+                    end)
+                    table.insert(list2[instance2], connection)
+                    table.insert(list2[instance2], connection2)
+                end
+                local function fn16(arg12)
+                    list4[arg12] = nil
+                    if list2[arg12] then
+                        local v, v35, v36 = ipairs(list2[arg12])
+                        for _, connection in v, v35, v36 do
+                            connection:Disconnect()
+                        end
+                        list2[arg12] = nil
+                    end
+                    if list3[arg12] then
+                        local v, v35, v36 = ipairs(list3[arg12])
+                        for _, connection in v, v35, v36 do
+                            connection:Disconnect()
+                        end
+                        list3[arg12] = nil
+                    end
+                    fn13(arg12)
+                end
+                local function fn17(arg12, arg13)
+                    local plant = arg13.Plant
+                    if arg13.FruitsFolder then
+                        return plant.Parent == instance
+                    end
+                    return plant.Parent == instance
+                end
+                local function fn7()
+                    local v35, v38, v45 = ipairs(list)
+                    for _, connection in v35, v38, v45 do
+                        connection:Disconnect()
+                    end
+                    local v36, v43, v46 = pairs(list2)
+                    for _, v in v36, v43, v46 do
+                        local v48, v49, v50 = ipairs(v)
+                        for _, connection in v48, v49, v50 do
+                            connection:Disconnect()
+                        end
+                    end
+                    local v37, v44, v47 = pairs(list3)
+                    for _, v in v37, v44, v47 do
+                        local v48, v49, v50 = ipairs(v)
+                        for _, connection in v48, v49, v50 do
+                            connection:Disconnect()
+                        end
+                    end
+                    table.clear(list)
+                    table.clear(list2)
+                    table.clear(list3)
+                    table.clear(list4)
+                    table.clear(list5)
+                    table.clear(list6)
+                    table.clear(list7)
+                    table.clear(list8)
+                    table.clear(list9)
+                    table.clear(list10)
+                    table.clear(list11)
+                end
+                local instance4 = instance3
+                if instance4 then
+                    instance4 = instance3:WaitForChild("Important", 3)
+                end
+                instance = instance4 or instance
+                if instance4 then
+                    instance = instance4:WaitForChild("Plants_Physical", 3)
+                end
+                if not instance then
+                    fn7()
+                    if flag3 == tbl10 then
+                        tbl9 = nil
+                    end
+                    return
+                end
+                fn5(instance.ChildAdded:Connect(function(child)
+                    fn15(child)
+                end))
+                fn5(instance.ChildRemoved:Connect(function(child)
+                    fn16(child)
+                end))
+                local children = instance:GetChildren()
+                local v31, v33, v34 = ipairs(children)
+                for k, v in v31, v33, v34 do
+                    if not tbl8 then
+                        break
+                    end
+                    if flag3 ~= tbl10 then
+                        break
+                    end
+                    fn15(v)
+                    if k % 30 == 0 then
+                        task.wait()
+                    end
+                end
+                local v32 = task.spawn(function()
+                    local model
                     while true do
                         if not tbl8 then
                             break
                         end
-                        if instance3 then
-                            local num4 = 3
-                            local waitForChild = instance3.WaitForChild
-                            local str12 = "Important"
-                            local instance4 = waitForChild(instance3, str12, num4)
-                            local instance5 = instance4 or instance3
-                            if instance4 then
-                                str12 = instance4
-                                instance5 = instance4.WaitForChild(str12, "Plants_Physical", num4)
+                        local flag6 = flag3
+                        model = tbl10
+                        if flag6 ~= model then
+                            break
+                        end
+                        local v35 = nil
+                        model = num3
+                        if model <= num4 then
+                            model = list9
+                            v35 = model[num3]
+                            model = list9
+                            model[num3] = nil
+                            model = num3
+                            model = model + 1
+                            num3 = model
+                            model = num3
+                            if model > num4 then
+                                model = table
+                                model = model.clear
+                                model(list9)
+                                num3 = 1
+                                model = 0
+                                num4 = model
                             end
-                            do
-                                local skipped = false
-                                if instance5 then
-                                    str12 = instance5:GetChildren()
-                                    if str12 then
-                                        skipped = true
-                                    end
-                                end
-                                if not skipped then
-                                    str12 = {}
-                                end
-                            end
-                            local v28, v29, v30 = ipairs(str12)
-                            for _, instance in v28, v29, v30 do
-                                local v31 = instance:IsA("Model")
-                                if v31 or instance:IsA("Folder") then
-                                    local fruits = instance:FindFirstChild("Fruits")
-                                    if fruits then
-                                        local v32, v33, v34 = ipairs(fruits:GetChildren())
-                                        for _, model in v32, v33, v34 do
-                                            if not tbl8 then
-                                                break
-                                            end
-                                            local name = model.Name
-                                            local v35 = callback11(model, getgenv3)
-                                            local v36 = getgenv2(model, getgenv4)
-                                            local v37 = str10(model, getgenv5, getgenv6)
-                                            local isMatch = #v16 == 0
-                                            if not isMatch then
-                                                local v38, v39, v40 = ipairs(v16)
-                                                for _, v in v38, v39, v40 do
-                                                    if v == name or "Easter " .. v == name then
-                                                        isMatch = true
-                                                        break
+                        end
+                        if v35 then
+                            model = v35.Instance
+                            local data = v35.Data
+                            list10[model] = nil
+                            if list5[model] == data then
+                                if not list11[model] then
+                                    if fn17(model, data) then
+                                        if model:IsA("Model") then
+                                            if model:GetAttribute("Favorited") ~= true then
+                                                if fn10(model) then
+                                                    if flag5 then
+                                                        if v13.CurrentValue == true then
+                                                            task.wait(data.FruitsFolder and 10 or 60)
+                                                            flag5 = false
+                                                        end
                                                     end
-                                                end
-                                            end
-                                            if isMatch and v35 and v36 and v37 then
-                                                if flag3 then
-                                                    if v13.CurrentValue == true then
-                                                        task.wait(10)
-                                                        flag3 = false
-                                                    end
-                                                end
-                                                if tab4 then
-                                                    if callback6 then
-                                                        if 0 < tab4 then
-                                                            if 0 < callback6 then
-                                                                if os.clock() - callback12 >= tab4 then
-                                                                    callback("Resting collect: " .. tostring(callback6), "", callback6)
-                                                                    task.wait(callback6)
-                                                                    callback12 = os.clock()
+                                                    if tab4 then
+                                                        if callback7 then
+                                                            if 0 < tab4 then
+                                                                if 0 < callback7 then
+                                                                    if os.clock() - callback17 >= tab4 then
+                                                                        callback("Resting collect: " .. tostring(callback7), "", callback7)
+                                                                        task.wait(callback7)
+                                                                        callback17 = os.clock()
+                                                                    end
                                                                 end
                                                             end
                                                         end
                                                     end
+                                                    if tbl8 then
+                                                        if flag3 == tbl10 then
+                                                            if list5[model] == data then
+                                                                if fn17(model, data) then
+                                                                    if model:GetAttribute("Favorited") ~= true then
+                                                                        list11[model] = true
+                                                                        task.spawn(function()
+                                                                            pcall(function()
+                                                                                local tbl59 = {{model}}
+                                                                                game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Crops", 5):WaitForChild("Collect", 5):FireServer(unpack(tbl59))
+                                                                            end)
+                                                                            task.wait(2)
+                                                                            list11[model] = nil
+                                                                        end)
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                    task.wait(tbl6)
                                                 end
-                                                if model:IsA("Model") then
-                                                    local tbl57 = {{model}}
-                                                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Crops", 5):WaitForChild("Collect", 5):FireServer(unpack(tbl57))
-                                                end
-                                                task.wait(num)
-                                            end
-                                        end
-                                    else
-                                        local name = instance.Name
-                                        local v = callback11(instance, getgenv3)
-                                        local v32 = getgenv2(instance, getgenv4)
-                                        local v33 = str10(instance, getgenv5, getgenv6)
-                                        if #v16 == 0 and v and v32 and v33 then
-                                            if flag3 then
-                                                if v13.CurrentValue == true then
-                                                    task.wait(60)
-                                                    flag3 = false
-                                                end
-                                            end
-                                            if instance:IsA("Model") then
-                                                local tbl57 = {{instance}}
-                                                game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Crops", 5):WaitForChild("Collect", 5):FireServer(unpack(tbl57))
-                                                task.wait(num)
                                             end
                                         end
                                     end
                                 end
                             end
+                        else
+                            model = task
+                            model = model.wait
+                            model(0.05)
                         end
-                        task.wait(0.05)
                     end
-                    tbl9 = nil
                 end)
-                tbl9 = v22
-            else
-                tbl8 = false
-                v16 = nil
-                tbl9 = v16
-            end
+                while true do
+                    if not tbl8 then
+                        break
+                    end
+                    if flag3 ~= tbl10 then
+                        break
+                    end
+                    local num6 = 0
+                    while num6 < 50 do
+                        if not (0 < #list7) then
+                            break
+                        end
+                        if not tbl8 then
+                            break
+                        end
+                        if flag3 ~= tbl10 then
+                            break
+                        end
+                        if num2 > #list7 then
+                            num2 = 1
+                        end
+                        local model = list7[num2]
+                        num2 = num2 + 1
+                        num6 = num6 + 1
+                        local v = list5[model]
+                        if v then
+                            if not fn17(model, v) then
+                                fn12(model)
+                            elseif model:IsA("Model") then
+                                if model:GetAttribute("Favorited") ~= true then
+                                    if fn10(model) then
+                                        fn6(model, v)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if 0 < num6 then
+                        task.wait(0.02)
+                    else
+                        task.wait(0.1)
+                    end
+                end
+                fn7()
+                if flag3 == tbl10 then
+                    tbl9 = nil
+                end
+            end)
+            tbl9 = v30
         end
-        tbl10(tab, tbl11)
-        tbl10 = tab.CreateDivider
-        tbl10(tab)
-        tbl10 = tab.CreateSection
-        tbl10(tab, "Auto Shovel Fruit")
-        tbl10 = {}
+        createToggle2(tab, tbl11)
+        createToggle2 = tab.CreateDivider
+        createToggle2(tab)
+        createToggle2 = tab.CreateSection
+        createToggle2(tab, "Auto Shovel Fruit")
+        createToggle2 = {}
         tbl11 = tab
         local createDropdown5 = tab.CreateDropdown
-        local tbl49 = {Name = "Select Fruit"}
-        tbl49.Options = arg9
+        local tbl17 = {Name = "Select Fruit"}
+        tbl17.Options = arg8
         tbl13 = {}
-        tbl49.CurrentOption = tbl13
-        tbl49.MultipleOptions = true
-        tbl49.Flag = "selectedFruit_autoShovel"
+        tbl17.CurrentOption = tbl13
+        tbl17.MultipleOptions = true
+        tbl17.Flag = "selectedFruit_autoShovel"
         function tbl13(arg11)
-            tbl10 = arg11
+            createToggle2 = arg11
         end
-        tbl49.Callback = tbl13
-        local v23 = createDropdown5(tbl11, tbl49)
+        tbl17.Callback = tbl13
+        local v14 = createDropdown5(tbl11, tbl17)
         tbl11 = nil
         tbl13 = tab
         local createInput5 = tab.CreateInput
-        local tbl58 = {
+        local tbl18 = {
             Name = "Search fruit",
             PlaceholderText = "fruit",
             RemoveTextAfterFocusLost = false,
@@ -696,53 +1001,53 @@ return {
             if tbl11 then
                 task.cancel(tbl11)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v23:Refresh(list2)
-                v23:Set(tbl10)
+                v14:Refresh(list)
+                v14:Set(createToggle2)
             end)
-            tbl11 = v16
+            tbl11 = v17
         end
-        tbl58.Callback = tbl15
-        createInput5(tbl13, tbl58)
+        tbl18.Callback = tbl15
+        createInput5(tbl13, tbl18)
         tbl13 = tab
         local createButton5 = tab.CreateButton
-        local tbl59 = {Name = "Select all fruits"}
+        local tbl53 = {Name = "Select all fruits"}
         function tbl15()
-            if arg9 then
-                local list2 = {}
-                local v16, v17, v18 = ipairs(arg9)
-                for _, v in v16, v17, v18 do
-                    table.insert(list2, v)
+            if arg8 then
+                local list = {}
+                local v17, v18, v19 = ipairs(arg8)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
                 end
-                v23:Set(list2)
+                v14:Set(list)
             end
         end
-        tbl59.Callback = tbl15
-        createButton5(tbl13, tbl59)
+        tbl53.Callback = tbl15
+        createButton5(tbl13, tbl53)
         tbl13 = tab
         local createButton6 = tab.CreateButton
         local tbl60 = {Name = "Clear fruit"}
         function tbl15()
-            v23:Set({})
+            v14:Set({})
         end
         tbl60.Callback = tbl15
         createButton6(tbl13, tbl60)
         tbl13 = tab
         local createDropdown6 = tab.CreateDropdown
         local tbl61 = {Name = "Select Variant"}
-        tbl61.Options = v25
+        tbl61.Options = v41
         tbl15 = {}
         tbl61.CurrentOption = tbl15
         tbl61.MultipleOptions = true
@@ -750,7 +1055,7 @@ return {
         function tbl15()
         end
         tbl61.Callback = tbl15
-        local v41 = createDropdown6(tbl13, tbl61)
+        local v39 = createDropdown6(tbl13, tbl61)
         tbl13 = {}
         tbl15 = tab
         local createDropdown7 = tab.CreateDropdown
@@ -763,7 +1068,7 @@ return {
         tbl62.Callback = function(arg11)
             tbl13 = arg11
         end
-        local v42 = createDropdown7(tbl15, tbl62)
+        local v51 = createDropdown7(tbl15, tbl62)
         tbl15 = nil
         local createInput6 = tab.CreateInput
         local tbl64 = {
@@ -775,23 +1080,23 @@ return {
             if tbl15 then
                 task.cancel(tbl15)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = v3
+                    list = v3
                 else
-                    local v17, v18, v19 = ipairs(v3)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(v3)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v42:Refresh(list2)
-                v42:Set(tbl13)
+                v51:Refresh(list)
+                v51:Set(tbl13)
             end)
-            tbl15 = v16
+            tbl15 = v17
         end
         tbl64.Callback = tbl19
         createInput6(tab, tbl64)
@@ -799,12 +1104,12 @@ return {
         local tbl65 = {Name = "Select all mutations"}
         function tbl19()
             if v3 then
-                local list2 = {}
-                local v16, v17, v18 = ipairs(v3)
-                for _, v in v16, v17, v18 do
-                    table.insert(list2, v)
+                local list = {}
+                local v17, v18, v19 = ipairs(v3)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
                 end
-                v42:Set(list2)
+                v51:Set(list)
             end
         end
         tbl65.Callback = tbl19
@@ -812,7 +1117,7 @@ return {
         local createButton8 = tab.CreateButton
         local tbl66 = {Name = "Clear Mutation"}
         function tbl19()
-            v42:Set({})
+            v51:Set({})
         end
         tbl66.Callback = tbl19
         createButton8(tab, tbl66)
@@ -830,7 +1135,7 @@ return {
         function tbl19()
         end
         tbl67.Callback = tbl19
-        local v43 = createDropdown8(tab, tbl67)
+        local v52 = createDropdown8(tab, tbl67)
         local createInput7 = tab.CreateInput
         tbl19 = {}
         tbl19.Name = "KG"
@@ -838,42 +1143,42 @@ return {
         tbl19.PlaceholderText = "number"
         tbl19.RemoveTextAfterFocusLost = false
         tbl19.Flag = "selectedFruitKG_autoShovel"
-        function str7()
+        function str6()
         end
-        tbl19.Callback = str7
-        local v44 = createInput7(tab, tbl19)
+        tbl19.Callback = str6
+        local v53 = createInput7(tab, tbl19)
         tbl19 = tab
         local createInput8 = tab.CreateInput
-        str7 = {}
-        str7.Name = "Shovel Delay (sec)"
-        str7.CurrentValue = "0"
-        str7.PlaceholderText = "number"
-        str7.RemoveTextAfterFocusLost = false
-        str7.Flag = "autoShovelDelay"
-        function createToggle3()
+        str6 = {}
+        str6.Name = "Shovel Delay (sec)"
+        str6.CurrentValue = "0"
+        str6.PlaceholderText = "number"
+        str6.RemoveTextAfterFocusLost = false
+        str6.Flag = "autoShovelDelay"
+        function createToggle4()
         end
-        str7.Callback = createToggle3
-        local v45 = createInput8(tbl19, str7)
+        str6.Callback = createToggle4
+        local v54 = createInput8(tbl19, str6)
         tbl19 = false
-        str7 = nil
-        createToggle3 = tab.CreateToggle
+        str6 = nil
+        createToggle4 = tab.CreateToggle
         tbl20 = {}
         tbl20.Name = "Auto Shovel Fruit"
         tbl20.CurrentValue = false
         tbl20.Flag = "autoShovelFruit"
         tbl20.Callback = function(arg11)
-            local v16, getgenv7, getgenv8, getgenv9, getgenv10, getgenv2, callback13, str10, str11, num, v22
+            local v17, getgenv4, getgenv5, getgenv6, getgenv7, getgenv2, callback18, str11, str12, num, v23
             tbl19 = arg11
-            v16 = tbl19
-            if v16 then
-                v16 = str7
-                if v16 then
+            v17 = tbl19
+            if v17 then
+                v17 = str6
+                if v17 then
                     return
                 end
-                v16 = nil
-                getgenv7 = nil
-                getgenv8 = nil
-                getgenv9 = nil
+                v17 = nil
+                getgenv4 = nil
+                getgenv5 = nil
+                getgenv6 = nil
                 local now = tick()
                 while true do
                     getgenv2 = getgenv
@@ -886,159 +1191,167 @@ return {
                     getgenv2 = getgenv2()
                     getgenv2 = getgenv2 - now
                     if 10 <= getgenv2 then
-                        callback13 = callback
-                        str10 = "Plants tab UI failed to load, please rejoin"
-                        str11 = ""
+                        callback18 = callback
+                        str11 = "Plants tab UI failed to load, please rejoin"
+                        str12 = ""
                         num = 5
-                        callback13(str10, str11, num)
+                        callback18(str11, str12, num)
                         break
                     end
-                    callback13 = task
-                    callback13 = callback13.wait
-                    str10 = 0.5
-                    callback13(str10)
+                    callback18 = task
+                    callback18 = callback18.wait
+                    str11 = 0.5
+                    callback18(str11)
                 end
                 getgenv2 = task
                 getgenv2 = getgenv2.wait
-                callback13 = 3
-                getgenv2(callback13)
-                getgenv2 = v23
+                callback18 = 3
+                getgenv2(callback18)
+                getgenv2 = v14
                 do
                     local skipped = false
                     if getgenv2 then
-                        getgenv2 = v23
+                        getgenv2 = v14
                         getgenv2 = getgenv2.CurrentOption
                         if getgenv2 then
                             skipped = true
                             if not skipped then
-                                v16 = getgenv2 or v16
+                                v17 = getgenv2 or v17
                             end
                         end
                     end
                     if not skipped then
                         getgenv2 = {}
-                        v16 = getgenv2
+                        v17 = getgenv2
                     end
                 end
-                getgenv2 = v41
+                getgenv2 = v39
                 do
                     local skipped = false
                     if getgenv2 then
-                        getgenv2 = v41
+                        getgenv2 = v39
                         getgenv2 = getgenv2.CurrentOption
                         if getgenv2 then
                             skipped = true
                             if not skipped then
-                                getgenv7 = getgenv2 or getgenv7
+                                getgenv4 = getgenv2 or getgenv4
                             end
                         end
                     end
                     if not skipped then
                         getgenv2 = {}
-                        getgenv7 = getgenv2
+                        getgenv4 = getgenv2
                     end
                 end
-                getgenv2 = v42
+                getgenv2 = v51
                 do
                     local skipped = false
                     if getgenv2 then
-                        getgenv2 = v42
+                        getgenv2 = v51
                         getgenv2 = getgenv2.CurrentOption
                         if getgenv2 then
                             skipped = true
                             if not skipped then
-                                getgenv8 = getgenv2 or getgenv8
+                                getgenv5 = getgenv2 or getgenv5
                             end
                         end
                     end
                     if not skipped then
                         getgenv2 = {}
-                        getgenv8 = getgenv2
+                        getgenv5 = getgenv2
                     end
                 end
-                getgenv2 = v43
+                getgenv2 = v52
                 do
                     local skipped = false
                     if getgenv2 then
-                        getgenv2 = v43
+                        getgenv2 = v52
                         getgenv2 = getgenv2.CurrentOption
                         if getgenv2 then
                             skipped = true
                             if not skipped then
-                                getgenv9 = getgenv2 or getgenv9
+                                getgenv6 = getgenv2 or getgenv6
                             end
                         end
                     end
                     if not skipped then
                         getgenv2 = {}
-                        callback13 = "Below"
-                        getgenv2[1] = callback13
-                        getgenv9 = getgenv2
+                        callback18 = "Below"
+                        getgenv2[1] = callback18
+                        getgenv6 = getgenv2
                     end
                 end
                 getgenv2 = tonumber
-                callback13 = v44
-                if callback13 then
-                    callback13 = v44
-                    callback13 = callback13.CurrentValue
+                callback18 = v53
+                if callback18 then
+                    callback18 = v53
+                    callback18 = callback18.CurrentValue
                 end
-                getgenv2 = getgenv2(callback13)
-                getgenv10 = getgenv2
+                getgenv2 = getgenv2(callback18)
+                getgenv7 = getgenv2
                 getgenv2 = typeof
-                callback13 = v16
-                getgenv2 = getgenv2(callback13)
+                callback18 = v17
+                getgenv2 = getgenv2(callback18)
                 do
                     local skipped = false
                     if getgenv2 == "table" then
-                        getgenv2 = #v16
+                        getgenv2 = #v17
                         if getgenv2 ~= 0 then
                             skipped = true
                         end
                     end
                     if not skipped then
                         getgenv2 = callback
-                        callback13 = "Please select at least one fruit"
-                        str10 = ""
-                        str11 = 5
-                        getgenv2(callback13, str10, str11)
+                        callback18 = "Please select at least one fruit"
+                        str11 = ""
+                        str12 = 5
+                        getgenv2(callback18, str11, str12)
                         getgenv2 = false
                         tbl19 = getgenv2
                         return
                     end
                 end
-                if not getgenv10 then
+                if not getgenv7 then
                     getgenv2 = callback
-                    callback13 = "Please enter a valid KG value"
-                    str10 = ""
-                    str11 = 5
-                    getgenv2(callback13, str10, str11)
+                    callback18 = "Please enter a valid KG value"
+                    str11 = ""
+                    str12 = 5
+                    getgenv2(callback18, str11, str12)
                     getgenv2 = false
                     tbl19 = getgenv2
                     return
                 end
                 getgenv2 = tonumber
-                callback13 = v45
-                if callback13 then
-                    callback13 = v45
-                    callback13 = callback13.CurrentValue
+                callback18 = v54
+                if callback18 then
+                    callback18 = v54
+                    callback18 = callback18.CurrentValue
                 end
-                getgenv2 = getgenv2(callback13)
+                getgenv2 = getgenv2(callback18)
                 if not getgenv2 then
                     getgenv2 = 0
                 end
-                function callback13(arg12, arg13)
+                function callback18(arg12, arg13)
                     if not arg13 or #arg13 == 0 or arg13[1] == nil then
                         return true
                     end
-                    local v28, v29, v30 = ipairs(arg13)
-                    for _, v in v28, v29, v30 do
-                        if arg12:GetAttribute(v) then
-                            return true
+                    local flag4 = false
+                    local v24, v25, v26 = ipairs(arg13)
+                    for _, v in v24, v25, v26 do
+                        local attribute = arg12:GetAttribute(v)
+                        if attribute ~= nil then
+                            flag4 = true
+                            if attribute then
+                                return true
+                            end
                         end
+                    end
+                    if not flag4 then
+                        return true
                     end
                     return false
                 end
-                function str10(instance, arg12)
+                function str11(instance, arg12)
                     if not arg12 or #arg12 == 0 or arg12[1] == nil then
                         return true
                     end
@@ -1046,15 +1359,15 @@ return {
                     if not variant then
                         return false
                     end
-                    local v28, v29, v30 = ipairs(arg12)
-                    for _, v in v28, v29, v30 do
+                    local v24, v25, v26 = ipairs(arg12)
+                    for _, v in v24, v25, v26 do
                         if variant.Value == v then
                             return true
                         end
                     end
                     return false
                 end
-                function str11(instance, arg12, arg13)
+                function str12(instance, arg12, arg13)
                     if not (instance and arg12) or not arg13 then
                         return false
                     end
@@ -1062,98 +1375,148 @@ return {
                     if not weight then
                         return false
                     end
-                    local num3 = tonumber(weight.Value)
-                    if not num3 then
+                    local num2 = tonumber(weight.Value)
+                    if not num2 then
                         return false
                     end
                     if arg12[1] == "Above" then
-                        return arg13 < num3
+                        return arg13 < num2
                     end
-                    return arg13 > num3
+                    return arg13 > num2
                 end
                 function num(arg12)
                     return arg12:GetAttribute("Favorited") == true
                 end
-                function v22(instance2)
-                    local v, v28, v29 = ipairs(instance2:GetChildren())
-                    for _, instance in v, v28, v29 do
+                function v23(instance2)
+                    local v, v24, v25 = ipairs(instance2:GetChildren())
+                    for _, instance in v, v24, v25 do
                         if tonumber(instance.Name) then
                             return instance
                         end
                     end
                     return nil
                 end
-                local v27 = task.spawn(function()
+                local v43 = task.spawn(function()
+                    local instance4, instance5, str13, str14, v24, v25, v26, instance6, instance7, callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38
                     while true do
-                        if not tbl19 then
+                        instance4 = tbl19
+                        if not instance4 then
                             break
                         end
-                        if instance3 then
-                            local important = instance3:FindFirstChild("Important")
-                            if important then
-                                local plantsPhysical = important:FindFirstChild("Plants_Physical")
-                                if plantsPhysical then
-                                    local v28, v29, v30 = ipairs(plantsPhysical:GetChildren())
-                                    for _, instance in v28, v29, v30 do
-                                        if not tbl19 then
+                        instance4 = instance3
+                        if instance4 then
+                            instance4 = instance3
+                            instance5 = instance4
+                            instance4 = instance4.FindFirstChild
+                            str13 = "Important"
+                            instance4 = instance4(instance5, str13)
+                            if instance4 then
+                                str13 = instance4
+                                instance5 = instance4.FindFirstChild
+                                str14 = "Plants_Physical"
+                                instance5 = instance5(str13, str14)
+                                if instance5 then
+                                    str14, v24, v25, v26, instance6, instance7, callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38 = instance5:GetChildren()
+                                    str13, str14, v24 = ipairs(str14, v24, v25, v26, instance6, instance7, callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38)
+                                    for _, instance in str13, str14, v24 do
+                                        instance6 = tbl19
+                                        if not instance6 then
                                             break
                                         end
-                                        local v31 = instance:IsA("Model")
-                                        if v31 or instance:IsA("Folder") then
-                                            local fruits = instance:FindFirstChild("Fruits")
-                                            if fruits then
-                                                local v32, v33, v34 = ipairs(fruits:GetChildren())
-                                                for _, instance2 in v32, v33, v34 do
-                                                    if not tbl19 then
-                                                        break
-                                                    end
-                                                    local flag = false
-                                                    local v35, v36, v37 = ipairs(v16)
-                                                    for _, v in v35, v36, v37 do
-                                                        local name = instance2.Name
-                                                        if v == name or "Easter " .. v == instance2.Name then
-                                                            flag = true
-                                                            break
-                                                        end
-                                                    end
-                                                    if flag then
-                                                        if str10(instance2, getgenv7) then
-                                                            if callback13(instance2, getgenv8) then
-                                                                if str11(instance2, getgenv9, getgenv10) then
-                                                                    if not num(instance2) then
-                                                                        fn("Shovel [Destroy Plants]")
-                                                                        task.wait()
-                                                                        local v = v22(instance2)
-                                                                        if v then
-                                                                            game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Remove_Item", 5):FireServer(v)
-                                                                            task.wait(getgenv2)
-                                                                        end
-                                                                    end
-                                                                end
+                                        instance7 = instance
+                                        instance6 = instance.IsA
+                                        callback19 = "Model"
+                                        instance6 = instance6(instance7, callback19)
+                                        if not instance6 then
+                                            instance7 = instance
+                                            instance6 = instance.IsA
+                                            callback19 = "Folder"
+                                            instance6 = instance6(instance7, callback19)
+                                            if not instance6 then
+                                                goto lbl_212
+                                            end
+                                        end
+                                        instance7 = instance
+                                        instance6 = instance.FindFirstChild
+                                        callback19 = "Fruits"
+                                        instance6 = instance6(instance7, callback19)
+                                        if instance6 then
+                                            callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38 = instance6:GetChildren()
+                                            instance7, callback19, remote = ipairs(callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38)
+                                            for _, instance2 in instance7, callback19, remote do
+                                                v30 = tbl19
+                                                if not v30 then
+                                                    goto lbl_212
+                                                end
+                                                v30 = false
+                                                callback20, remote2, v32 = ipairs(v17)
+                                                for _, v in callback20, remote2, v32 do
+                                                    name = instance2.Name
+                                                    local skipped = false
+                                                    if v ~= name then
+                                                        v34 = v
+                                                        name = "Easter " .. v34
+                                                        v34 = instance2.Name
+                                                        if name ~= v34 then
+                                                            v34 = v
+                                                            name = "Halloween " .. v34
+                                                            v34 = instance2.Name
+                                                            if name ~= v34 then
+                                                                skipped = true
                                                             end
                                                         end
                                                     end
-                                                end
-                                            else
-                                                local flag = false
-                                                local v32, v33, v34 = ipairs(v16)
-                                                for _, name2 in v32, v33, v34 do
-                                                    if name2 == fruit.Name or "Easter " .. name2 == fruit.Name then
-                                                        flag = true
+                                                    if not skipped then
+                                                        v30 = true
                                                         break
                                                     end
                                                 end
-                                                if flag then
-                                                    if str10(instance, getgenv7) then
-                                                        if callback13(instance, getgenv8) then
-                                                            if str11(instance, getgenv9, getgenv10) then
-                                                                if not num(instance) then
-                                                                    fn("Shovel [Destroy Plants]")
+                                                if v30 then
+                                                    callback20 = str11
+                                                    remote2 = instance2
+                                                    v32 = getgenv4
+                                                    callback20 = callback20(remote2, v32)
+                                                    if callback20 then
+                                                        callback20 = callback18
+                                                        remote2 = instance2
+                                                        v32 = getgenv5
+                                                        callback20 = callback20(remote2, v32)
+                                                        if callback20 then
+                                                            callback20 = str12
+                                                            remote2 = instance2
+                                                            v32 = getgenv6
+                                                            v33 = getgenv7
+                                                            callback20 = callback20(remote2, v32, v33)
+                                                            if callback20 then
+                                                                callback20 = num
+                                                                remote2 = instance2
+                                                                callback20 = callback20(remote2)
+                                                                if not callback20 then
+                                                                    callback20 = fn
+                                                                    callback20("Shovel [Destroy Plants]")
                                                                     task.wait()
-                                                                    local v = v22(instance)
-                                                                    if v then
-                                                                        game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Remove_Item", 5):FireServer(v)
-                                                                        task.wait(getgenv2)
+                                                                    callback20 = v23
+                                                                    remote2 = instance2
+                                                                    callback20 = callback20(remote2)
+                                                                    if callback20 then
+                                                                        remote2 = game
+                                                                        v32 = remote2
+                                                                        remote2 = remote2.GetService
+                                                                        remote2 = remote2(v32, "ReplicatedStorage")
+                                                                        v32 = remote2
+                                                                        remote2 = remote2.WaitForChild
+                                                                        remote2 = remote2(v32, "GameEvents", 5)
+                                                                        v32 = remote2
+                                                                        remote2 = remote2.WaitForChild
+                                                                        num2 = 5
+                                                                        remote2 = remote2(v32, "Remove_Item", num2)
+                                                                        v32 = remote2
+                                                                        remote2 = remote2.FireServer
+                                                                        v33 = callback20
+                                                                        remote2(v32, v33)
+                                                                        remote2 = task.wait
+                                                                        v32 = getgenv2
+                                                                        remote2(v32)
                                                                     end
                                                                 end
                                                             end
@@ -1161,40 +1524,120 @@ return {
                                                     end
                                                 end
                                             end
+                                        else
+                                            instance7 = false
+                                            callback19, remote, v28 = ipairs(v17)
+                                            for _, v in callback19, remote, v28 do
+                                                callback20 = instance.Name
+                                                local skipped = false
+                                                if v ~= callback20 then
+                                                    remote2 = v
+                                                    callback20 = "Easter " .. remote2
+                                                    remote2 = instance.Name
+                                                    if callback20 ~= remote2 then
+                                                        remote2 = v
+                                                        callback20 = "Halloween " .. remote2
+                                                        remote2 = instance.Name
+                                                        if callback20 ~= remote2 then
+                                                            skipped = true
+                                                        end
+                                                    end
+                                                end
+                                                if not skipped then
+                                                    instance7 = true
+                                                    break
+                                                end
+                                            end
+                                            if instance7 then
+                                                callback19 = str11
+                                                remote = instance
+                                                v28 = getgenv4
+                                                callback19 = callback19(remote, v28)
+                                                if callback19 then
+                                                    callback19 = callback18
+                                                    remote = instance
+                                                    v28 = getgenv5
+                                                    callback19 = callback19(remote, v28)
+                                                    if callback19 then
+                                                        callback19 = str12
+                                                        remote = instance
+                                                        v28 = getgenv6
+                                                        v29 = getgenv7
+                                                        callback19 = callback19(remote, v28, v29)
+                                                        if callback19 then
+                                                            callback19 = num
+                                                            remote = instance
+                                                            callback19 = callback19(remote)
+                                                            if not callback19 then
+                                                                callback19 = fn
+                                                                callback19("Shovel [Destroy Plants]")
+                                                                task.wait()
+                                                                callback19 = v23
+                                                                remote = instance
+                                                                callback19 = callback19(remote)
+                                                                if callback19 then
+                                                                    remote = game
+                                                                    v28 = remote
+                                                                    remote = remote.GetService
+                                                                    remote = remote(v28, "ReplicatedStorage")
+                                                                    v28 = remote
+                                                                    remote = remote.WaitForChild
+                                                                    remote = remote(v28, "GameEvents", 5)
+                                                                    v28 = remote
+                                                                    remote = remote.WaitForChild
+                                                                    v30 = 5
+                                                                    remote = remote(v28, "Remove_Item", v30)
+                                                                    v28 = remote
+                                                                    remote = remote.FireServer
+                                                                    v29 = callback19
+                                                                    remote(v28, v29)
+                                                                    remote = task.wait
+                                                                    v28 = getgenv2
+                                                                    remote(v28)
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
                                         end
+                                        ::lbl_212::
                                     end
                                 end
                             end
                         end
-                        task.wait(math.max(getgenv2, 0.05))
+                        instance4 = task.wait
+                        instance5, str13, str14, v24, v25, v26, instance6, instance7, callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38 = math.max(getgenv2, 0.05)
+                        instance4(instance5, str13, str14, v24, v25, v26, instance6, instance7, callback19, remote, v28, v29, v30, callback20, remote2, v32, v33, num2, name, v34, v35, v36, v37, v38)
                     end
-                    str7 = nil
+                    instance4 = nil
+                    str6 = instance4
                 end)
-                str7 = v27
+                str6 = v43
             else
                 tbl19 = false
-                v16 = nil
-                str7 = v16
+                v17 = nil
+                str6 = v17
             end
         end
-        createToggle3(tab, tbl20)
-        createToggle3 = tab.CreateDivider
-        createToggle3(tab)
-        createToggle3 = tab.CreateSection
-        createToggle3(tab, "Fruit ESP")
-        createToggle3 = {}
+        createToggle4(tab, tbl20)
+        createToggle4 = tab.CreateDivider
+        createToggle4(tab)
+        createToggle4 = tab.CreateSection
+        createToggle4(tab, "Fruit ESP")
+        createToggle4 = {}
         tbl20 = tab
         local createDropdown9 = tab.CreateDropdown
-        local tbl56 = {Name = "Select Fruit", Options = arg9}
+        local tbl57 = {Name = "Select Fruit", Options = arg8}
         tbl21 = {}
-        tbl56.CurrentOption = tbl21
-        tbl56.MultipleOptions = true
-        tbl56.Flag = "selectedFruit_ESP"
+        tbl57.CurrentOption = tbl21
+        tbl57.MultipleOptions = true
+        tbl57.Flag = "selectedFruit_ESP"
         function tbl21(arg11)
-            createToggle3 = arg11
+            createToggle4 = arg11
         end
-        tbl56.Callback = tbl21
-        local v46 = createDropdown9(tbl20, tbl56)
+        tbl57.Callback = tbl21
+        local v55 = createDropdown9(tbl20, tbl57)
         tbl20 = nil
         tbl21 = tab
         local createInput2 = tab.CreateInput
@@ -1206,23 +1649,23 @@ return {
             if tbl20 then
                 task.cancel(tbl20)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v46:Refresh(list2)
-                v46:Set(createToggle3)
+                v55:Refresh(list)
+                v55:Set(createToggle4)
             end)
-            tbl20 = v16
+            tbl20 = v17
         end
         tbl22.Callback = tbl23
         createInput2(tbl21, tbl22)
@@ -1231,11 +1674,11 @@ return {
         tbl22 = {}
         tbl22.Name = "Select All"
         function tbl23()
-            if #arg9 == 0 then
+            if #arg8 == 0 then
                 return
             end
-            v46:Set(arg9)
-            createToggle3 = arg9
+            v55:Set(arg8)
+            createToggle4 = arg8
         end
         tbl22.Callback = tbl23
         createButton(tbl21, tbl22)
@@ -1244,26 +1687,34 @@ return {
         tbl22 = {}
         tbl22.Name = "Clear"
         function tbl23()
-            v46:Set({})
-            createToggle3 = {}
+            v55:Set({})
+            createToggle4 = {}
         end
         tbl22.Callback = tbl23
         createButton2(tbl21, tbl22)
         tbl21 = function()
-            local module = require(game:GetService("ReplicatedStorage").Modules.GardenGuideModules.DataModules.GGData)
-            local tbl57 = {}
-            local list2 = {}
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local module = require(ReplicatedStorage.Modules.GardenGuideModules.DataModules.GGData)
+            local module2 = require(ReplicatedStorage.Modules.MutationHandler)
+            local tbl58 = {}
+            local list = {}
+            if module2.MutationNames then
+                local v17, v18, v19 = pairs(module2.MutationNames)
+                for k, v in v17, v18, v19 do
+                    table.insert(list, k)
+                end
+            end
+            table.sort(list)
             if module.Mutation then
                 if module.Mutation.Data then
-                    local v16, v17, v18 = pairs(module.Mutation.Data)
-                    for k, v in v16, v17, v18 do
-                        table.insert(list2, k)
+                    local v17, v18, v19 = pairs(module.Mutation.Data)
+                    for k, v in v17, v18, v19 do
                         local color = v.Color
                         if color then
                             local num = math.floor(color.R * 255)
                             local num2 = math.floor(color.G * 255)
                             local num3 = math.floor(color.B * 255)
-                            tbl57[k] = {
+                            tbl58[k] = {
                                 R = num,
                                 G = num2,
                                 B = num3,
@@ -1271,140 +1722,147 @@ return {
                                 Original = color,
                             }
                         else
-                            tbl57[k] = {R = 0, G = 0, B = 0, Hex = "#000000", Original = nil}
+                            tbl58[k] = {R = 0, G = 0, B = 0, Hex = "#000000", Original = nil}
                         end
                     end
                 end
             end
-            table.sort(list2)
-            return tbl57, list2
+            return tbl58, list
         end
         tbl21, tbl22 = tbl21()
         tbl23 = {}
         tab5 = tab
         local createDropdown10 = tab.CreateDropdown
-        callback7 = {}
-        callback7.Name = "Select Mutations"
-        callback7.Options = tbl22
+        callback8 = {}
+        callback8.Name = "Select Mutations"
+        callback8.Options = tbl22
         tbl25 = {}
-        callback7.CurrentOption = tbl25
-        callback7.MultipleOptions = true
-        callback7.Flag = "dropdownSelectedMutationsForFruitESP"
+        callback8.CurrentOption = tbl25
+        callback8.MultipleOptions = true
+        callback8.Flag = "dropdownSelectedMutationsForFruitESP"
         function tbl25(arg11)
             tbl23 = arg11
         end
-        callback7.Callback = tbl25
-        local v47 = createDropdown10(tab5, callback7)
+        callback8.Callback = tbl25
+        local v56 = createDropdown10(tab5, callback8)
         tab5 = nil
         tbl25 = tab
-        callback7 = tab.CreateInput
-        list = {}
-        list.Name = "Search Mutation"
-        list.PlaceholderText = "mutation"
-        list.RemoveTextAfterFocusLost = false
-        list.Callback = function(arg11)
+        callback8 = tab.CreateInput
+        callback9 = {}
+        callback9.Name = "Search Mutation"
+        callback9.PlaceholderText = "mutation"
+        callback9.RemoveTextAfterFocusLost = false
+        callback9.Callback = function(arg11)
             if tab5 then
                 task.cancel(tab5)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = tbl22
+                    list = tbl22
                 else
-                    local v17, v18, v19 = ipairs(tbl22)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(tbl22)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v47:Refresh(list2)
-                v47:Set(tbl23)
+                v56:Refresh(list)
+                v56:Set(tbl23)
             end)
-            tab5 = v16
+            tab5 = v17
         end
-        callback7(tbl25, list)
+        callback8(tbl25, callback9)
         tbl25 = tab
-        callback7 = tab.CreateButton
-        list = {}
-        list.Name = "Clear"
-        list.Callback = function()
-            v47:Set({})
+        callback8 = tab.CreateButton
+        callback9 = {}
+        callback9.Name = "Clear"
+        callback9.Callback = function()
+            v56:Set({})
             tbl23 = {}
         end
-        callback7(tbl25, list)
-        callback7 = false
+        callback8(tbl25, callback9)
+        callback8 = false
         tbl25 = nil
-        list = tab.CreateToggle
-        tbl26 = {}
-        tbl26.Name = "Fruit ESP"
-        tbl26.CurrentValue = false
-        tbl26.Flag = "fruitESP"
-        function tbl27(arg11)
-            callback7 = arg11
-            if callback7 then
+        callback9 = tab.CreateToggle
+        tbl27 = {}
+        tbl27.Name = "Fruit ESP"
+        tbl27.CurrentValue = false
+        tbl27.Flag = "fruitESP"
+        function tbl28(arg11)
+            callback8 = arg11
+            if callback8 then
                 if tbl25 then
                     return
                 end
                 callback("Fruit ESP enabled", "", 3)
-                local v16 = task.spawn(function()
+                local v17 = task.spawn(function()
                     while true do
-                        if not callback7 then
+                        if not callback8 then
                             break
                         end
                         if instance3 then
-                            if 0 < #createToggle3 then
+                            if 0 < #createToggle4 then
                                 local important = instance3:FindFirstChild("Important")
                                 if important then
                                     local plantsPhysical = important:FindFirstChild("Plants_Physical")
                                     if plantsPhysical then
-                                        local v17, v18, v19 = ipairs(plantsPhysical:GetChildren())
-                                        for _, instance in v17, v18, v19 do
-                                            local v20 = instance:IsA("Model")
-                                            if v20 or instance:IsA("Folder") then
+                                        local v18, v19, v20 = ipairs(plantsPhysical:GetChildren())
+                                        for _, instance in v18, v19, v20 do
+                                            local v21 = instance:IsA("Model")
+                                            if v21 or instance:IsA("Folder") then
                                                 local fruits = instance:FindFirstChild("Fruits")
-                                                local list2 = {}
+                                                local list = {}
                                                 if fruits then
-                                                    local v21, v27, v29 = ipairs(fruits:GetChildren())
-                                                    for _, v in v21, v27, v29 do
-                                                        table.insert(list2, v)
+                                                    local v22, v24, v26 = ipairs(fruits:GetChildren())
+                                                    for _, v in v22, v24, v26 do
+                                                        table.insert(list, v)
                                                     end
                                                 else
-                                                    table.insert(list2, instance)
+                                                    table.insert(list, instance)
                                                 end
-                                                local v22, v28, v30 = ipairs(list2)
-                                                for _, character in v22, v28, v30 do
+                                                local v23, v25, v27 = ipairs(list)
+                                                for _, character in v23, v25, v27 do
                                                     local fruitESPBillboard = character:FindFirstChild("FruitESP_Billboard")
-                                                    local flag = true
+                                                    local flag3 = true
                                                     if 0 < #tbl23 then
-                                                        flag = false
-                                                        local v21, v27, v29 = pairs(character:GetAttributes())
-                                                        for k, v in v21, v27, v29 do
+                                                        flag3 = false
+                                                        local v22, v24, v28 = pairs(character:GetAttributes())
+                                                        for k, v in v22, v24, v28 do
                                                             if v == true then
                                                                 if table.find(tbl23, k) then
-                                                                    flag = true
+                                                                    flag3 = true
                                                                     break
                                                                 end
                                                             end
                                                         end
-                                                        if not flag then
+                                                        if not flag3 then
                                                             local variant = character:FindFirstChild("Variant")
                                                             if variant then
                                                                 if variant:IsA("StringValue") then
                                                                     if table.find(tbl23, variant.Value) then
-                                                                        flag = true
+                                                                        flag3 = true
                                                                     end
                                                                 end
                                                             end
                                                         end
                                                     end
-                                                    local fruitESPBillboard2 = character:FindFirstChild("FruitESP_Billboard")
-                                                    if table.find(createToggle3, instance.Name) and flag then
+                                                    local v26 = instance.Name:lower():gsub("^easter%s+", "")
+                                                    local flag4 = false
+                                                    local v29, v30, v31 = ipairs(createToggle4)
+                                                    for _, v in v29, v30, v31 do
+                                                        if v26:find(tostring(v):lower(), 1, true) then
+                                                            flag4 = true
+                                                            break
+                                                        end
+                                                    end
+                                                    if flag4 and flag3 then
                                                         local weight = character:FindFirstChild("Weight")
                                                         if weight then
                                                             if weight:IsA("NumberValue") then
-                                                                if not fruitESPBillboard2 then
+                                                                if not fruitESPBillboard then
                                                                     local billboardGui = Instance.new("BillboardGui")
                                                                     billboardGui.Name = "FruitESP_Billboard"
                                                                     billboardGui.Size = UDim2.new(0, 120, 0, 40)
@@ -1417,42 +1875,50 @@ return {
                                                                     textLabel.TextColor3 = Color3.fromRGB(255, 165, 0)
                                                                     textLabel.TextStrokeTransparency = 0
                                                                     textLabel.TextScaled = false
-                                                                    textLabel.TextSize = 14
+                                                                    textLabel.TextSize = 11
                                                                     textLabel.Font = Enum.Font.SourceSansBold
                                                                     textLabel.RichText = true
                                                                     textLabel.Parent = billboardGui
                                                                 end
-                                                                local fruitESPBillboard3 = character:FindFirstChild("FruitESP_Billboard")
-                                                                if fruitESPBillboard3 then
-                                                                    local textLabel = fruitESPBillboard3:FindFirstChildOfClass("TextLabel")
+                                                                local fruitESPBillboard2 = character:FindFirstChild("FruitESP_Billboard")
+                                                                if fruitESPBillboard2 then
+                                                                    local textLabel = fruitESPBillboard2:FindFirstChildOfClass("TextLabel")
                                                                     if textLabel then
                                                                         local text = tostring(math.floor(weight.Value * 100) / 100) .. "kg"
-                                                                        local str10 = ""
+                                                                        local str11 = ""
                                                                         local num = 0
                                                                         local variant = character:FindFirstChild("Variant")
                                                                         if variant then
                                                                             if variant:IsA("StringValue") then
                                                                                 if variant.Value ~= "Normal" then
-                                                                                    str10 = '<font color="rgb(255,255,255)">[' .. variant.Value .. "]</font> "
+                                                                                    str11 = '<font color="rgb(255,255,255)">[' .. variant.Value .. "]</font> "
                                                                                     num = num + 1
                                                                                 end
                                                                             end
                                                                         end
-                                                                        local v21, v27, v29 = pairs(character:GetAttributes())
-                                                                        for k, v in v21, v27, v29 do
+                                                                        local tbl58 = {}
+                                                                        local v22, v28, v33 = ipairs(tbl22)
+                                                                        for _, v in v22, v28, v33 do
+                                                                            tbl58[v] = true
+                                                                        end
+                                                                        local v24, v32, v34 = pairs(character:GetAttributes())
+                                                                        for k, v in v24, v32, v34 do
                                                                             if v == true then
-                                                                                if tbl21[k] then
-                                                                                    local v31 = tbl21[k]
+                                                                                if tbl58[k] then
+                                                                                    local v35 = tbl21[k]
+                                                                                    if not v35 then
+                                                                                        v35 = {R = 255, G = 255, B = 255}
+                                                                                    end
                                                                                     num = num + 1
-                                                                                    str10 = str10 .. '<font color="rgb(' .. v31.R .. "," .. v31.G .. "," .. v31.B .. ')">[' .. k .. "]</font> "
+                                                                                    str11 = str11 .. '<font color="rgb(' .. v35.R .. "," .. v35.G .. "," .. v35.B .. ')">[' .. k .. "]</font> "
                                                                                     if num % 10 == 0 then
-                                                                                        str10 = str10 .. "\n"
+                                                                                        str11 = str11 .. "\n"
                                                                                     end
                                                                                 end
                                                                             end
                                                                         end
-                                                                        if str10 ~= "" then
-                                                                            textLabel.Text = instance.Name .. "\n" .. text .. "\n" .. str10 .. ' <font color="rgb(255,0,0)">= ' .. num .. "</font>"
+                                                                        if str11 ~= "" then
+                                                                            textLabel.Text = instance.Name .. "\n" .. text .. "\n" .. str11 .. ' <font color="rgb(255,0,0)">= ' .. num .. "</font>"
                                                                         else
                                                                             textLabel.Text = instance.Name .. "\n" .. text
                                                                         end
@@ -1462,13 +1928,13 @@ return {
                                                                         primaryPart = character:FindFirstChildWhichIsA("BasePart")
                                                                     end
                                                                     if primaryPart then
-                                                                        fruitESPBillboard3.Adornee = primaryPart
+                                                                        fruitESPBillboard2.Adornee = primaryPart
                                                                     end
                                                                 end
                                                             end
                                                         end
-                                                    elseif fruitESPBillboard2 then
-                                                        fruitESPBillboard2:Destroy()
+                                                    elseif fruitESPBillboard then
+                                                        fruitESPBillboard:Destroy()
                                                     end
                                                 end
                                             end
@@ -1481,28 +1947,28 @@ return {
                     end
                     tbl25 = nil
                 end)
-                tbl25 = v16
+                tbl25 = v17
             else
-                callback7 = false
+                callback8 = false
                 if instance3 then
                     local important = instance3:FindFirstChild("Important")
                     if important then
                         local plantsPhysical = important:FindFirstChild("Plants_Physical")
                         if plantsPhysical then
-                            local v16, v17, v18 = ipairs(plantsPhysical:GetChildren())
-                            for _, instance in v16, v17, v18 do
+                            local v17, v18, v19 = ipairs(plantsPhysical:GetChildren())
+                            for _, instance in v17, v18, v19 do
                                 local fruits = instance:FindFirstChild("Fruits")
-                                local list2 = {}
+                                local list = {}
                                 if fruits then
-                                    local v19, v21, v27 = ipairs(fruits:GetChildren())
-                                    for _, v in v19, v21, v27 do
-                                        table.insert(list2, v)
+                                    local v20, v22, v24 = ipairs(fruits:GetChildren())
+                                    for _, v in v20, v22, v24 do
+                                        table.insert(list, v)
                                     end
                                 else
-                                    table.insert(list2, instance)
+                                    table.insert(list, instance)
                                 end
-                                local v20, v22, v28 = ipairs(list2)
-                                for _, instance2 in v20, v22, v28 do
+                                local v21, v23, v25 = ipairs(list)
+                                for _, instance2 in v21, v23, v25 do
                                     local fruitESPBillboard = instance2:FindFirstChild("FruitESP_Billboard")
                                     if fruitESPBillboard then
                                         fruitESPBillboard:Destroy()
@@ -1517,109 +1983,118 @@ return {
                 end
             end
         end
-        tbl26.Callback = tbl27
-        list(tab, tbl26)
-        list = tab.CreateDivider
-        list(tab)
-        list = tab.CreateSection
-        list(tab, "Plant/Tree ESP")
-        list = {}
-        tbl26 = tab
-        local createDropdown11 = tab.CreateDropdown
-        tbl27 = {}
-        tbl27.Name = "Select Plant"
-        tbl27.Options = arg9
-        tbl28 = {}
-        tbl27.CurrentOption = tbl28
-        tbl27.MultipleOptions = true
-        tbl27.Flag = "selectedPlant_ESP"
-        function tbl28(arg11)
-            list = arg11
-        end
         tbl27.Callback = tbl28
-        local v48 = createDropdown11(tbl26, tbl27)
-        tbl26 = nil
-        tbl28 = tab
-        tbl27 = tab.CreateInput
-        callback8 = {}
-        callback8.Name = "Search Plant"
-        callback8.PlaceholderText = "plant"
-        callback8.RemoveTextAfterFocusLost = false
-        callback8.Callback = function(arg11)
-            if tbl26 then
-                task.cancel(tbl26)
+        callback9(tab, tbl27)
+        callback9 = tab.CreateDivider
+        callback9(tab)
+        callback9 = tab.CreateSection
+        callback9(tab, "Plant/Tree ESP")
+        callback9 = {}
+        tbl27 = tab
+        local createDropdown11 = tab.CreateDropdown
+        tbl28 = {}
+        tbl28.Name = "Select Plant"
+        tbl28.Options = arg8
+        tbl29 = {}
+        tbl28.CurrentOption = tbl29
+        tbl28.MultipleOptions = true
+        tbl28.Flag = "selectedPlant_ESP"
+        function tbl29(arg11)
+            callback9 = arg11
+        end
+        tbl28.Callback = tbl29
+        local v57 = createDropdown11(tbl27, tbl28)
+        tbl27 = nil
+        tbl29 = tab
+        tbl28 = tab.CreateInput
+        callback10 = {}
+        callback10.Name = "Search Plant"
+        callback10.PlaceholderText = "plant"
+        callback10.RemoveTextAfterFocusLost = false
+        callback10.Callback = function(arg11)
+            if tbl27 then
+                task.cancel(tbl27)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v48:Refresh(list2)
-                v48:Set(list)
+                v57:Refresh(list)
+                v57:Set(callback9)
             end)
-            tbl26 = v16
+            tbl27 = v17
         end
-        tbl27(tbl28, callback8)
-        tbl28 = tab
-        tbl27 = tab.CreateButton
-        callback8 = {}
-        callback8.Name = "Select All"
-        callback8.Callback = function()
-            if #arg9 == 0 then
+        tbl28(tbl29, callback10)
+        tbl29 = tab
+        tbl28 = tab.CreateButton
+        callback10 = {}
+        callback10.Name = "Select All"
+        callback10.Callback = function()
+            if #arg8 == 0 then
                 return
             end
-            v48:Set(arg9)
-            list = arg9
+            v57:Set(arg8)
+            callback9 = arg8
         end
-        tbl27(tbl28, callback8)
-        tbl28 = tab
-        tbl27 = tab.CreateButton
-        callback8 = {}
-        callback8.Name = "Clear"
-        callback8.Callback = function()
-            v48:Set({})
-            list = {}
+        tbl28(tbl29, callback10)
+        tbl29 = tab
+        tbl28 = tab.CreateButton
+        callback10 = {}
+        callback10.Name = "Clear"
+        callback10.Callback = function()
+            v57:Set({})
+            callback9 = {}
         end
-        tbl27(tbl28, callback8)
-        tbl27 = false
-        tbl28 = nil
-        callback8 = tab.CreateToggle
-        tbl30 = {}
-        tbl30.Name = "Tree ESP"
-        tbl30.CurrentValue = false
-        tbl30.Flag = "treeESP"
-        function tbl31(arg11)
-            tbl27 = arg11
-            if tbl27 then
-                if tbl28 then
+        tbl28(tbl29, callback10)
+        tbl28 = false
+        tbl29 = nil
+        callback10 = tab.CreateToggle
+        tbl31 = {}
+        tbl31.Name = "Tree ESP"
+        tbl31.CurrentValue = false
+        tbl31.Flag = "treeESP"
+        function tbl32(arg11)
+            tbl28 = arg11
+            if tbl28 then
+                if tbl29 then
                     return
                 end
                 callback("Tree ESP enabled", "", 3)
-                local v = task.spawn(function()
+                local v17 = task.spawn(function()
                     while true do
-                        if not tbl27 then
+                        if not tbl28 then
                             break
                         end
                         if instance3 then
-                            if 0 < #list then
+                            if 0 < #callback9 then
                                 local important = instance3:FindFirstChild("Important")
                                 if important then
                                     local plantsPhysical = important:FindFirstChild("Plants_Physical")
                                     if plantsPhysical then
-                                        local v16, v17, v18 = ipairs(plantsPhysical:GetChildren())
-                                        for _, character in v16, v17, v18 do
-                                            local v19 = character:IsA("Model")
-                                            if v19 or character:IsA("Folder") then
+                                        local v18, v19, v20 = ipairs(plantsPhysical:GetChildren())
+                                        for _, character in v18, v19, v20 do
+                                            local v21 = character:IsA("Model")
+                                            if v21 or character:IsA("Folder") then
                                                 local treeESPBillboard = character:FindFirstChild("TreeESP_Billboard")
-                                                if table.find(list, character.Name) then
+                                                local v22 = character.Name:lower():gsub("^easter%s+", "")
+                                                local flag3 = false
+                                                local v23, v24, v25 = ipairs(callback9)
+                                                for _, v in v23, v24, v25 do
+                                                    if v22:find(tostring(v):lower(), 1, true) then
+                                                        flag3 = true
+                                                        break
+                                                    end
+                                                end
+                                                if flag3 then
                                                     local weight = character:FindFirstChild("Weight")
                                                     if weight then
                                                         if weight:IsA("NumberValue") then
@@ -1667,18 +2142,18 @@ return {
                         end
                         task.wait(1)
                     end
-                    tbl28 = nil
+                    tbl29 = nil
                 end)
-                tbl28 = v
+                tbl29 = v17
             else
-                tbl27 = false
+                tbl28 = false
                 if instance3 then
                     local important = instance3:FindFirstChild("Important")
                     if important then
                         local plantsPhysical = important:FindFirstChild("Plants_Physical")
                         if plantsPhysical then
-                            local v, v16, v17 = ipairs(plantsPhysical:GetChildren())
-                            for _, instance in v, v16, v17 do
+                            local v, v17, v18 = ipairs(plantsPhysical:GetChildren())
+                            for _, instance in v, v17, v18 do
                                 local treeESPBillboard = instance:FindFirstChild("TreeESP_Billboard")
                                 if treeESPBillboard then
                                     treeESPBillboard:Destroy()
@@ -1687,127 +2162,127 @@ return {
                         end
                     end
                 end
-                if tbl28 then
-                    tbl28 = nil
+                if tbl29 then
+                    tbl29 = nil
                 end
             end
         end
-        tbl30.Callback = tbl31
-        callback8(tab, tbl30)
-        callback8 = tab.CreateDivider
-        callback8(tab)
-        callback8 = tab.CreateSection
-        callback8(tab, "Auto Shovel Plant")
-        callback8 = {}
-        tbl30 = tab
-        local createDropdown12 = tab.CreateDropdown
-        tbl31 = {}
-        tbl31.Name = "Select Plant"
-        tbl31.Options = arg9
-        tbl32 = {}
-        tbl31.CurrentOption = tbl32
-        tbl31.MultipleOptions = true
-        tbl31.Flag = "selectedPlant_autoShovel"
-        function tbl32(arg11)
-            callback8 = arg11
-        end
         tbl31.Callback = tbl32
-        local v49 = createDropdown12(tbl30, tbl31)
-        tbl30 = nil
-        tbl32 = tab
-        tbl31 = tab.CreateInput
-        callback9 = {}
-        callback9.Name = "Search plant"
-        callback9.PlaceholderText = "plant"
-        callback9.RemoveTextAfterFocusLost = false
-        callback9.Callback = function(arg11)
-            if tbl30 then
-                task.cancel(tbl30)
+        callback10(tab, tbl31)
+        callback10 = tab.CreateDivider
+        callback10(tab)
+        callback10 = tab.CreateSection
+        callback10(tab, "Auto Shovel Plant")
+        callback10 = {}
+        tbl31 = tab
+        local createDropdown12 = tab.CreateDropdown
+        tbl32 = {}
+        tbl32.Name = "Select Plant"
+        tbl32.Options = arg8
+        tbl33 = {}
+        tbl32.CurrentOption = tbl33
+        tbl32.MultipleOptions = true
+        tbl32.Flag = "selectedPlant_autoShovel"
+        function tbl33(arg11)
+            callback10 = arg11
+        end
+        tbl32.Callback = tbl33
+        local v58 = createDropdown12(tbl31, tbl32)
+        tbl31 = nil
+        tbl33 = tab
+        tbl32 = tab.CreateInput
+        callback11 = {}
+        callback11.Name = "Search plant"
+        callback11.PlaceholderText = "plant"
+        callback11.RemoveTextAfterFocusLost = false
+        callback11.Callback = function(arg11)
+            if tbl31 then
+                task.cancel(tbl31)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v49:Refresh(list2)
-                v49:Set(callback8)
+                v58:Refresh(list)
+                v58:Set(callback10)
             end)
-            tbl30 = v16
+            tbl31 = v17
         end
-        tbl31(tbl32, callback9)
-        tbl32 = tab
-        tbl31 = tab.CreateButton
-        callback9 = {}
-        callback9.Name = "Clear plant"
-        callback9.Callback = function()
-            v49:Set({})
+        tbl32(tbl33, callback11)
+        tbl33 = tab
+        tbl32 = tab.CreateButton
+        callback11 = {}
+        callback11.Name = "Clear plant"
+        callback11.Callback = function()
+            v58:Set({})
         end
-        tbl31(tbl32, callback9)
-        tbl31 = false
-        tbl32 = nil
-        callback9 = tab.CreateToggle
-        tbl34 = {}
-        tbl34.Name = "Auto Shovel Plant"
-        tbl34.CurrentValue = false
-        tbl34.Flag = "autoShovelPlant"
-        function tbl35(arg11)
-            tbl31 = arg11
-            local v16 = tbl31
-            if v16 then
-                function v16(instance)
+        tbl32(tbl33, callback11)
+        tbl32 = false
+        tbl33 = nil
+        callback11 = tab.CreateToggle
+        tbl35 = {}
+        tbl35.Name = "Auto Shovel Plant"
+        tbl35.CurrentValue = false
+        tbl35.Flag = "autoShovelPlant"
+        function tbl36(arg11)
+            tbl32 = arg11
+            local v17 = tbl32
+            if v17 then
+                function v17(instance)
                     if not instance then
                         return false
                     end
                     if instance:GetAttribute("Favorited") == true then
                         return true
                     end
-                    local v18, v19, v20 = ipairs(instance:GetChildren())
-                    for _, v in v18, v19, v20 do
-                        if v16(v) then
+                    local v19, v20, v21 = ipairs(instance:GetChildren())
+                    for _, v in v19, v20, v21 do
+                        if v17(v) then
                             return true
                         end
                     end
                     return false
                 end
-                if tbl32 then
+                if tbl33 then
                     return
                 end
-                local v17 = task.spawn(function()
+                local v18 = task.spawn(function()
                     while true do
-                        if not tbl31 then
+                        if not tbl32 then
                             break
                         end
                         if instance3 then
-                            if 0 < #callback8 then
+                            if 0 < #callback10 then
                                 local important = instance3:WaitForChild("Important", 3)
                                 if important then
                                     local plantsPhysical = important:FindFirstChild("Plants_Physical")
                                     if plantsPhysical then
                                         local children = plantsPhysical:GetChildren()
-                                        local v18, v19, v20 = ipairs(children)
-                                        for _, instance in v18, v19, v20 do
-                                            local v21 = instance:IsA("Model")
-                                            if v21 or instance:IsA("Folder") then
-                                                if not v16(instance) then
+                                        local v19, v20, v21 = ipairs(children)
+                                        for _, instance in v19, v20, v21 do
+                                            local v22 = instance:IsA("Model")
+                                            if v22 or instance:IsA("Folder") then
+                                                if not v17(instance) then
                                                     local name = instance.Name
-                                                    local flag2 = false
-                                                    local v22, v27, v28 = ipairs(callback8)
-                                                    for _, v in v22, v27, v28 do
-                                                        if v == name or "Easter " .. v == name then
-                                                            flag2 = true
+                                                    local flag4 = false
+                                                    local v23, v24, v25 = ipairs(callback10)
+                                                    for _, v in v23, v24, v25 do
+                                                        if v == name or "Easter " .. v == name or "Halloween " .. v == name then
+                                                            flag4 = true
                                                             break
                                                         end
                                                     end
-                                                    if flag2 then
-                                                        if tbl31 then
+                                                    if flag4 then
+                                                        if tbl32 then
                                                             fn("Shovel [Destroy Plants]")
                                                             task.wait(0.005)
                                                             game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("Remove_Item", 5):FireServer(instance)
@@ -1827,230 +2302,358 @@ return {
                         end
                         task.wait(0.2)
                     end
-                    tbl32 = nil
+                    tbl33 = nil
                 end)
-                tbl32 = v17
+                tbl33 = v18
             else
-                tbl31 = false
-                v16 = tbl32
-                if v16 then
-                    v16 = nil
-                    tbl32 = v16
+                tbl32 = false
+                v17 = tbl33
+                if v17 then
+                    v17 = nil
+                    tbl33 = v17
                 end
             end
-        end
-        tbl34.Callback = tbl35
-        callback9(tab, tbl34)
-        local tab14 = tab
-        callback9 = tab.CreateDivider
-        callback9(tab14)
-        local tab15 = tab
-        callback9 = tab.CreateSection
-        callback9(tab15, "Auto Plant Seed")
-        callback9 = {}
-        tbl34 = tab
-        local createDropdown13 = tab.CreateDropdown
-        tbl35 = {}
-        tbl35.Name = "Select Seed"
-        tbl35.Options = arg9
-        tbl36 = {}
-        tbl35.CurrentOption = tbl36
-        tbl35.MultipleOptions = false
-        tbl35.Flag = "selectedPlant_autoPlant"
-        function tbl36(arg11)
-            callback9 = arg11
         end
         tbl35.Callback = tbl36
-        local v50 = createDropdown13(tbl34, tbl35)
-        tbl34 = nil
-        tbl36 = tab
-        tbl35 = tab.CreateInput
+        callback11(tab, tbl35)
+        local tab14 = tab
+        callback11 = tab.CreateDivider
+        callback11(tab14)
+        local tab15 = tab
+        callback11 = tab.CreateSection
+        callback11(tab15, "Auto Plant Seed")
+        callback11 = {}
+        tbl35 = tab
+        local createDropdown13 = tab.CreateDropdown
+        tbl36 = {}
+        tbl36.Name = "Select Seed/s"
+        tbl36.Options = arg8
         tbl37 = {}
-        tbl37.Name = "Search seed"
-        tbl37.PlaceholderText = "seed"
-        tbl37.RemoveTextAfterFocusLost = false
-        function tbl38(arg11)
-            if tbl34 then
-                task.cancel(tbl34)
-            end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
-                local text = string.lower(arg11)
-                if text == "" then
-                    list2 = arg9
-                else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
-                        if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
-                        end
-                    end
-                end
-                v50:Refresh(list2)
-                v50:Set(callback9)
-            end)
-            tbl34 = v16
+        tbl36.CurrentOption = tbl37
+        tbl36.MultipleOptions = true
+        tbl36.Flag = "selectedPlant_autoPlant"
+        function tbl37(arg11)
+            callback11 = arg11
         end
-        tbl37.Callback = tbl38
-        tbl35(tbl36, tbl37)
-        tbl36 = tab
-        tbl35 = tab.CreateButton
-        tbl37 = {}
-        tbl37.Name = "Clear seed"
-        function tbl38()
-            v50:Set({"None"})
-        end
-        tbl37.Callback = tbl38
-        tbl35(tbl36, tbl37)
-        tbl36 = tab
-        tbl35 = tab.CreateDropdown
-        tbl37 = {}
-        tbl37.Name = "Location"
-        tbl38 = {}
-        tbl38[1] = "Middle"
-        tbl37.Options = tbl38
-        tbl38 = {}
-        tbl38[1] = "Middle"
-        tbl37.CurrentOption = tbl38
-        tbl37.MultipleOptions = false
-        tbl37.Flag = "autoPlantLocation"
-        function tbl38(arg11)
-        end
-        tbl37.Callback = tbl38
-        tbl35(tbl36, tbl37)
+        tbl36.Callback = tbl37
+        local v59 = createDropdown13(tbl35, tbl36)
         tbl35 = nil
         tbl37 = tab
         tbl36 = tab.CreateInput
-        tbl38 = {}
-        tbl38.Name = "Number of seeds to plant (Fixed amount)"
-        tbl38.CurrentValue = ""
-        tbl38.PlaceholderText = "number"
-        tbl38.RemoveTextAfterFocusLost = false
-        tbl38.Flag = "numberOfSeedsToAutoPlant"
-        tbl38.Callback = function(arg11)
+        callback12 = {}
+        callback12.Name = "Search seed"
+        callback12.PlaceholderText = "seed"
+        callback12.RemoveTextAfterFocusLost = false
+        function tbl39(arg11)
+            if tbl35 then
+                task.cancel(tbl35)
+            end
+            local v17 = task.delay(0.5, function()
+                local list = {}
+                local text = string.lower(arg11)
+                if text == "" then
+                    list = arg8
+                else
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
+                        if string.find(string.lower(v), text, 1, true) then
+                            table.insert(list, v)
+                        end
+                    end
+                end
+                v59:Refresh(list)
+                v59:Set(callback11)
+            end)
+            tbl35 = v17
+        end
+        callback12.Callback = tbl39
+        tbl36(tbl37, callback12)
+        tbl37 = tab
+        tbl36 = tab.CreateButton
+        callback12 = {}
+        callback12.Name = "Clear seed"
+        function tbl39()
+            v59:Set({})
+        end
+        callback12.Callback = tbl39
+        tbl36(tbl37, callback12)
+        tbl36 = nil
+        callback12 = tab
+        tbl37 = tab.CreateDropdown
+        tbl39 = {}
+        tbl39.Name = "Location"
+        tbl40 = {}
+        tbl40[1] = "Middle"
+        tbl40[2] = "Random"
+        tbl39.Options = tbl40
+        tbl40 = {}
+        tbl40[1] = "Random"
+        tbl39.CurrentOption = tbl40
+        tbl39.MultipleOptions = false
+        tbl39.Flag = "autoPlantLocation"
+        function tbl40(arg11)
+            tbl36 = arg11[1]
+        end
+        tbl39.Callback = tbl40
+        tbl37(callback12, tbl39)
+        tbl37 = nil
+        tbl39 = tab
+        callback12 = tab.CreateInput
+        tbl40 = {}
+        tbl40.Name = "Number of seeds to plant (Fixed amount)"
+        tbl40.CurrentValue = ""
+        tbl40.PlaceholderText = "number"
+        tbl40.RemoveTextAfterFocusLost = false
+        tbl40.Flag = "numberOfSeedsToAutoPlant"
+        function tab6(arg11)
             local num = tonumber(arg11)
             if num then
-                tbl35 = num
+                tbl37 = num
             else
-                tbl35 = 0
+                tbl37 = 0
             end
         end
-        tbl36(tbl37, tbl38)
-        tbl36 = false
-        tbl37 = nil
-        local tab16 = tab
-        tbl38 = tab.CreateToggle
-        tbl39 = {}
-        tbl39.Name = "Auto Plant"
-        tbl39.CurrentValue = false
-        tbl39.Flag = "autoPlant"
-        function tbl40(arg11)
-            tbl36 = arg11
-            if tbl36 then
-                if tbl37 then
+        tbl40.Callback = tab6
+        callback12(tbl39, tbl40)
+        callback12 = false
+        tbl39 = nil
+        tab6 = tab
+        tbl40 = tab.CreateToggle
+        callback13 = {}
+        callback13.Name = "Auto Plant"
+        callback13.CurrentValue = false
+        callback13.Flag = "autoPlant"
+        function str10(arg11)
+            local getgenv2, callback21, str11, str12, num, v18
+            callback12 = arg11
+            if callback12 then
+                if tbl39 then
                     return
                 end
                 local now = tick()
                 while true do
-                    if getgenv().ConfigLoaded then
+                    getgenv2 = getgenv
+                    getgenv2 = getgenv2()
+                    getgenv2 = getgenv2.ConfigLoaded
+                    if getgenv2 then
                         break
                     end
-                    if 10 <= tick() - now then
-                        callback("Auto plant fruits failed to load, please rejoin", "", 5)
+                    getgenv2 = tick
+                    getgenv2 = getgenv2()
+                    getgenv2 = getgenv2 - now
+                    if 10 <= getgenv2 then
+                        callback21 = callback
+                        str11 = "Auto plant fruits failed to load, please rejoin"
+                        str12 = ""
+                        num = 5
+                        callback21(str11, str12, num)
                         break
                     end
-                    task.wait(0.5)
+                    callback21 = task
+                    callback21 = callback21.wait
+                    str11 = 0.5
+                    callback21(str11)
                 end
-                task.wait(1)
-                callback("Auto Plant running", "", 3)
-                local v16 = task.spawn(function()
+                getgenv2 = task
+                getgenv2 = getgenv2.wait
+                getgenv2(1)
+                getgenv2 = callback
+                getgenv2("Auto Plant running", "", 3)
+                function getgenv2()
                     local v
+                    local instance = game.Players.LocalPlayer.Character or v
+                    local character2
+                    if game.Players.LocalPlayer.Character then
+                        character2 = game.Players.LocalPlayer.Character
+                        instance = game.Players.LocalPlayer.Character.FindFirstChildOfClass(character2, "Tool")
+                    end
+                    local instance8 = instance or character2
+                    if instance then
+                        instance8 = instance.Name
+                    end
+                    if instance8 then
+                        local v22 = instance8:gsub("%s*%[[^%]]*%]%s*$", ""):match("^%s*(.-)%s*$")
+                        return v22
+                    end
+                    return false
+                end
+                function callback21(name)
+                    if not instance3 then
+                        return 0
+                    end
+                    local important = instance3:FindFirstChild("Important")
+                    if not important then
+                        return 0
+                    end
+                    local plantsPhysical = important:FindFirstChild("Plants_Physical")
+                    if not plantsPhysical then
+                        return 0
+                    end
+                    local num2 = 0
+                    local v, v19, v21 = ipairs(plantsPhysical:GetChildren())
+                    for _, instance in v, v19, v21 do
+                        local v22 = instance:IsA("Model")
+                        if v22 or instance:IsA("Folder") then
+                            if instance.Name == name then
+                                num2 = num2 + 1
+                            end
+                        end
+                    end
+                    return num2
+                end
+                function str11(arg12)
+                    local v, v19, v21 = ipairs(game.Players.LocalPlayer:WaitForChild("Backpack"):GetChildren())
+                    for _, tool in v, v19, v21 do
+                        if tool:IsA("Tool") then
+                            local seed = tool:GetAttribute("Seed")
+                            if seed == arg12 then
+                                game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
+                                return true
+                            end
+                            if seed == "Easter " .. arg12 then
+                                game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
+                                return "Easter"
+                            end
+                            if seed == "Halloween " .. arg12 then
+                                game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
+                                return "Halloween"
+                            end
+                        end
+                    end
+                    return false
+                end
+                function str12(arg12, arg13)
+                    local list = {}
+                    local vector3 = Vector3.new(0, 0, 0)
+                    list[1] = vector3
+                    local num3 = 2
+                    if arg13 and arg13 <= 1 then
+                        return list
+                    end
+                    local num2 = 1
+                    local function fn5(arg14, arg15)
+                        table.insert(list, Vector3.new(arg14 * num3, 0, arg15 * num3))
+                        num2 = num2 + 1
+                    end
+                    for i = 1, arg12 do
+                        for i2 = 1, i do
+                            fn5(i2, -i)
+                            if arg13 and arg13 <= num2 then
+                                return list
+                            end
+                        end
+                        for i2 = -i + 1, i - 1 do
+                            fn5(i, i2)
+                            if arg13 and arg13 <= num2 then
+                                return list
+                            end
+                        end
+                        for i2 = 1, i do
+                            fn5(i2, i)
+                            if arg13 and arg13 <= num2 then
+                                return list
+                            end
+                        end
+                    end
+                    return list
+                end
+                num = nil
+                function v18(arg12, arg13, arg14)
+                    local v19 = callback4()
+                    if not v19 then
+                        return
+                    end
+                    local vector3 = Vector3.new(8, 0, -50)
+                    local v21 = v19:PointToWorldSpace(vector3)
+                    local v22 = str11(arg12)
+                    if v22 ~= false then
+                        num = v22
+                    end
+                    task.wait(0.2)
+                    if arg14 == "Middle" then
+                        local v24 = str12(800, 800)
+                        local v23, v25, v26 = ipairs(v24)
+                        for _, v in v23, v25, v26 do
+                            if not callback12 or arg13 <= 0 then
+                                break
+                            end
+                            local v27 = v21 + v
+                            local text
+                            if num == "Easter" then
+                                text = "Easter " .. arg12
+                            elseif num == "Halloween" then
+                                text = "Halloween " .. arg12
+                            else
+                                text = arg12
+                            end
+                            game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Plant_RE", 9000000000):FireServer(v27, text)
+                            task.wait(0.2)
+                            arg13 = tbl37 - callback21(text)
+                            if getgenv2() ~= text .. " Seed" then
+                                return
+                            end
+                        end
+                    elseif arg14 == "Random" then
+                        local plantLocations = instance3:WaitForChild("Important"):WaitForChild("Plant_Locations")
+                        local list = {}
+                        local v, v24, v25 = ipairs(plantLocations:GetChildren())
+                        for _, basePart in v, v24, v25 do
+                            if basePart.Name == "Can_Plant" then
+                                if basePart:IsA("BasePart") then
+                                    table.insert(list, basePart)
+                                end
+                            end
+                        end
+                        while true do
+                            if not (callback12 and 0 < arg13) then
+                                break
+                            end
+                            if #list == 0 then
+                                break
+                            end
+                            local v23 = list[math.random(1, #list)]
+                            local num2 = 1
+                            local v26 = v23.CFrame:PointToWorldSpace(Vector3.new((math.random() - 0.5) * (v23.Size.X - num2 * 2), v23.Size.Y / 2, (math.random() - 0.5) * (v23.Size.Z - num2 * 2)))
+                            local text
+                            if num == "Easter" then
+                                text = "Easter " .. arg12
+                            elseif num == "Halloween" then
+                                text = "Halloween " .. arg12
+                            else
+                                text = arg12
+                            end
+                            game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Plant_RE", 9000000000):FireServer(v26, text)
+                            task.wait(0.2)
+                            arg13 = tbl37 - callback21(text)
+                            if getgenv2() ~= text .. " Seed" then
+                                return
+                            end
+                        end
+                    end
+                end
+                local v20 = task.spawn(function()
                     while true do
-                        if not tbl36 then
+                        if not callback12 then
                             break
                         end
                         if instance3 then
-                            if 0 < #callback9 then
-                                local v17 = callback9[1]
-                                if tbl35 then
-                                    if 0 < tbl35 then
-                                        function v(arg12)
-                                            local backpack = game.Players.LocalPlayer:WaitForChild("Backpack")
-                                            local function fn7(arg13)
-                                                local match = string.match(arg13, "^(.-)%s*%[X%d+%]$")
-                                                if not match then
-                                                    match = arg13
+                            if 0 < #callback11 then
+                                if tbl37 then
+                                    if 0 < tbl37 then
+                                        local v19, v21, v22 = ipairs(callback11)
+                                        for _, v in v19, v21, v22 do
+                                            if not callback12 then
+                                                break
+                                            end
+                                            local v23 = tbl37 - callback21(v)
+                                            if 0 < v23 then
+                                                local callback22 = v18
+                                                local v25 = tbl36
+                                                if not v25 then
+                                                    v25 = "Random"
                                                 end
-                                                return match
+                                                callback22(v, v23, v25)
                                             end
-                                            local v19, v21, v27 = ipairs(backpack:GetChildren())
-                                            for _, tool in v19, v21, v27 do
-                                                if tool:IsA("Tool") then
-                                                    if fn7(tool.Name) == arg12 then
-                                                        game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
-                                                        return true
-                                                    end
-                                                end
-                                            end
-                                            local v20, v22, v28 = ipairs(backpack:GetChildren())
-                                            for _, tool in v20, v22, v28 do
-                                                if tool:IsA("Tool") then
-                                                    if fn7(tool.Name) == "Easter " .. arg12 then
-                                                        game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
-                                                        return "Easter"
-                                                    end
-                                                end
-                                            end
-                                            return false
-                                        end
-                                        local function fn5(arg12, arg13)
-                                            local v19 = callback3()
-                                            local vector3 = Vector3.new(8, 0, -50)
-                                            local v20 = v19:PointToWorldSpace(vector3)
-                                            local v21 = v(arg12 .. " Seed")
-                                            task.wait(1)
-                                            for i = 1, arg13 do
-                                                if tbl36 and v21 == true then
-                                                    local tbl57 = {v20, arg12}
-                                                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Plant_RE", 9000000000):FireServer(unpack(tbl57))
-                                                    task.wait(0.1)
-                                                elseif tbl36 and v21 == "Easter" then
-                                                    local tbl57 = {v20, "Easter " .. arg12}
-                                                    game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Plant_RE", 9000000000):FireServer(unpack(tbl57))
-                                                    task.wait(0.1)
-                                                end
-                                            end
-                                        end
-                                        local fn6 = function(name)
-                                            if not instance3 then
-                                                warn("[getPlantCountByName] myFarm is nil")
-                                                return 0
-                                            end
-                                            local important = instance3:FindFirstChild("Important")
-                                            if not important then
-                                                warn("[getPlantCountByName] Important folder not found")
-                                                return 0
-                                            end
-                                            local plantsPhysical = important:FindFirstChild("Plants_Physical")
-                                            if not plantsPhysical then
-                                                warn("[getPlantCountByName] Plants_Physical folder not found")
-                                                return 0
-                                            end
-                                            local num2 = 0
-                                            local v19, v20, v21 = ipairs(plantsPhysical:GetChildren())
-                                            for _, instance in v19, v20, v21 do
-                                                local v22 = instance:IsA("Model")
-                                                if v22 or instance:IsA("Folder") then
-                                                    if instance.Name == name then
-                                                        num2 = num2 + 1
-                                                    end
-                                                end
-                                            end
-                                            return num2
-                                        end
-                                        local v18 = tbl35 - fn6(v17)
-                                        if 0 <= v18 then
-                                            fn5(v17, v18)
                                         end
                                     end
                                 end
@@ -2058,80 +2661,80 @@ return {
                         end
                         task.wait(2)
                     end
-                    tbl37 = nil
+                    tbl39 = nil
                 end)
-                tbl37 = v16
+                tbl39 = v20
             else
-                tbl36 = false
-                if tbl37 then
-                    tbl37 = nil
+                callback12 = false
+                if tbl39 then
+                    tbl39 = nil
                 end
             end
         end
-        tbl39.Callback = tbl40
-        tbl38(tab16, tbl39)
-        local tab17 = tab
-        tbl38 = tab.CreateDivider
-        tbl38(tab17)
-        local tab18 = tab
-        tbl38 = tab.CreateSection
-        tbl38(tab18, "Auto Water Plant")
-        tbl38 = {}
-        tbl39 = tab
-        local createDropdown14 = tab.CreateDropdown
+        callback13.Callback = str10
+        tbl40(tab6, callback13)
+        tab6 = tab
+        tbl40 = tab.CreateDivider
+        tbl40(tab6)
+        tab6 = tab
+        tbl40 = tab.CreateSection
+        tbl40(tab6, "Auto Water Plant")
         tbl40 = {}
-        tbl40.Name = "Select Plant"
-        tbl40.Options = arg9
+        callback13 = tab
+        tab6 = tab.CreateDropdown
+        str10 = {}
+        str10.Name = "Select Plant"
+        str10.Options = arg8
         tbl41 = {}
-        tbl40.CurrentOption = tbl41
-        tbl40.MultipleOptions = true
-        tbl40.Flag = "selectedPlant_autoWater"
+        str10.CurrentOption = tbl41
+        str10.MultipleOptions = true
+        str10.Flag = "selectedPlant_autoWater"
         function tbl41(arg11)
-            tbl38 = arg11
+            tbl40 = arg11
         end
-        tbl40.Callback = tbl41
-        local v51 = createDropdown14(tbl39, tbl40)
-        tbl39 = nil
+        str10.Callback = tbl41
+        tab6 = tab6(callback13, str10)
+        callback13 = nil
         tbl41 = tab
-        tbl40 = tab.CreateInput
+        str10 = tab.CreateInput
         tbl42 = {}
         tbl42.Name = "Search plant"
         tbl42.PlaceholderText = "plant"
         tbl42.RemoveTextAfterFocusLost = false
         function tbl43(arg11)
-            if tbl39 then
-                task.cancel(tbl39)
+            if callback13 then
+                task.cancel(callback13)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v51:Refresh(list2)
-                v51:Set(tbl38)
+                tab6:Refresh(list)
+                tab6:Set(tbl40)
             end)
-            tbl39 = v16
+            callback13 = v17
         end
         tbl42.Callback = tbl43
-        tbl40(tbl41, tbl42)
+        str10(tbl41, tbl42)
         tbl41 = tab
-        tbl40 = tab.CreateButton
+        str10 = tab.CreateButton
         tbl42 = {}
         tbl42.Name = "Clear plant"
         function tbl43()
-            v51:Set({})
+            tab6:Set({})
         end
         tbl42.Callback = tbl43
-        tbl40(tbl41, tbl42)
-        tbl40 = nil
+        str10(tbl41, tbl42)
+        str10 = nil
         tbl42 = tab
         tbl41 = tab.CreateInput
         tbl43 = {}
@@ -2143,15 +2746,15 @@ return {
         tbl43.Callback = function(arg11)
             local num = tonumber(arg11)
             if num then
-                tbl40 = num
+                str10 = num
             else
-                tbl40 = 2.5
+                str10 = 2.5
             end
         end
         tbl41(tbl42, tbl43)
         tbl41 = false
         tbl42 = nil
-        local tab19 = tab
+        local tab16 = tab
         tbl43 = tab.CreateToggle
         tbl44 = {}
         tbl44.Name = "Auto Water Plant"
@@ -2163,10 +2766,10 @@ return {
                 if tbl42 then
                     return
                 end
-                local v16 = task.spawn(function()
+                local v17 = task.spawn(function()
                     local function fn5(arg12)
-                        local v, v17, v18 = ipairs(game.Players.LocalPlayer:WaitForChild("Backpack"):GetChildren())
-                        for _, tool in v, v17, v18 do
+                        local v, v18, v19 = ipairs(game.Players.LocalPlayer:WaitForChild("Backpack"):GetChildren())
+                        for _, tool in v, v18, v19 do
                             if tool:IsA("Tool") then
                                 local match = string.match(tool.Name, "^(%S+%s+%S+)")
                                 if not match then
@@ -2186,26 +2789,26 @@ return {
                             break
                         end
                         if instance3 then
-                            if 0 < #tbl38 then
+                            if 0 < #tbl40 then
                                 local important = instance3:WaitForChild("Important", 3)
                                 if important then
                                     local plantsPhysical = important:FindFirstChild("Plants_Physical")
                                     if plantsPhysical then
-                                        local v17, v18, v19 = ipairs(plantsPhysical:GetChildren())
-                                        for _, character in v17, v18, v19 do
-                                            local v20 = character:IsA("Model")
-                                            if v20 or character:IsA("Folder") then
-                                                local flag = false
+                                        local v18, v19, v20 = ipairs(plantsPhysical:GetChildren())
+                                        for _, character in v18, v19, v20 do
+                                            local v21 = character:IsA("Model")
+                                            if v21 or character:IsA("Folder") then
+                                                local flag3 = false
                                                 local position = nil
-                                                local v21, v22, v27 = ipairs(tbl38)
-                                                for _, v in v21, v22, v27 do
+                                                local v22, v23, v24 = ipairs(tbl40)
+                                                for _, v in v22, v23, v24 do
                                                     local name = character.Name
-                                                    if name == v or character.Name == "Easter " .. v then
-                                                        flag = true
+                                                    if name == v or character.Name == "Easter " .. v or character.Name == "Halloween " .. v then
+                                                        flag3 = true
                                                         break
                                                     end
                                                 end
-                                                if flag then
+                                                if flag3 then
                                                     if tbl41 then
                                                         if character:IsA("Model") then
                                                             if character.PrimaryPart then
@@ -2219,9 +2822,9 @@ return {
                                                         end
                                                         fn5("Watering Can")
                                                         task.wait(0.05)
-                                                        local tbl57 = {position}
-                                                        game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Water_RE", 9000000000):FireServer(unpack(tbl57))
-                                                        task.wait(tbl40)
+                                                        local tbl58 = {position}
+                                                        game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 9000000000):WaitForChild("Water_RE", 9000000000):FireServer(unpack(tbl58))
+                                                        task.wait(str10)
                                                     end
                                                 end
                                             end
@@ -2234,26 +2837,26 @@ return {
                     end
                     tbl42 = nil
                 end)
-                tbl42 = v16
+                tbl42 = v17
             else
                 tbl41 = false
                 tbl42 = nil
             end
         end
         tbl44.Callback = tbl45
-        tbl43(tab19, tbl44)
-        local tab20 = tab
+        tbl43(tab16, tbl44)
+        local tab17 = tab
         tbl43 = tab.CreateDivider
-        tbl43(tab20)
-        local tab21 = tab
+        tbl43(tab17)
+        local tab18 = tab
         tbl43 = tab.CreateSection
-        tbl43(tab21, "Auto Reclaim Plant")
+        tbl43(tab18, "Auto Reclaim Plant")
         tbl43 = {}
         tbl44 = tab
-        local createDropdown15 = tab.CreateDropdown
+        local createDropdown14 = tab.CreateDropdown
         tbl45 = {}
         tbl45.Name = "Select Plant"
-        tbl45.Options = arg9
+        tbl45.Options = arg8
         tbl46 = {}
         tbl45.CurrentOption = tbl46
         tbl45.MultipleOptions = true
@@ -2262,7 +2865,7 @@ return {
             tbl43 = arg11
         end
         tbl45.Callback = tbl46
-        local v52 = createDropdown15(tbl44, tbl45)
+        local v60 = createDropdown14(tbl44, tbl45)
         tbl44 = nil
         tbl46 = tab
         tbl45 = tab.CreateInput
@@ -2274,23 +2877,39 @@ return {
             if tbl44 then
                 task.cancel(tbl44)
             end
-            local v16 = task.delay(0.5, function()
-                local list2 = {}
+            local v17 = task.delay(0.5, function()
+                local list = {}
                 local text = string.lower(arg11)
                 if text == "" then
-                    list2 = arg9
+                    list = arg8
                 else
-                    local v17, v18, v19 = ipairs(arg9)
-                    for _, v in v17, v18, v19 do
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
                         if string.find(string.lower(v), text, 1, true) then
-                            table.insert(list2, v)
+                            table.insert(list, v)
                         end
                     end
                 end
-                v52:Refresh(list2)
-                v52:Set(tbl43)
+                v60:Refresh(list)
+                v60:Set(tbl43)
             end)
-            tbl44 = v16
+            tbl44 = v17
+        end
+        tbl47.Callback = tbl48
+        tbl45(tbl46, tbl47)
+        tbl46 = tab
+        tbl45 = tab.CreateButton
+        tbl47 = {}
+        tbl47.Name = "Select All"
+        function tbl48()
+            if arg8 then
+                local list = {}
+                local v17, v18, v19 = ipairs(arg8)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
+                end
+                v60:Set(list)
+            end
         end
         tbl47.Callback = tbl48
         tbl45(tbl46, tbl47)
@@ -2299,7 +2918,7 @@ return {
         tbl47 = {}
         tbl47.Name = "Clear plant"
         function tbl48()
-            v52:Set({})
+            v60:Set({})
             tbl43 = {}
         end
         tbl47.Callback = tbl48
@@ -2313,7 +2932,7 @@ return {
         tbl48.PlaceholderText = "number"
         tbl48.RemoveTextAfterFocusLost = false
         tbl48.Flag = "autoReclaimBelowKG"
-        function tab6(arg11)
+        tbl48.Callback = function(arg11)
             local num = tonumber(arg11)
             if num then
                 tbl45 = num
@@ -2321,38 +2940,36 @@ return {
                 tbl45 = 0
             end
         end
-        tbl48.Callback = tab6
         tbl46(tbl47, tbl48)
         tbl46 = false
         tbl47 = nil
-        tab6 = tab
+        local tab19 = tab
         tbl48 = tab.CreateToggle
-        local tbl68 = {
-            Name = "Auto Reclaim Plant",
-            CurrentValue = false,
-            Flag = "autoReclaimPlant",
-        }
-        function tab7(arg11)
-            local v16, v17, v18
+        tbl49 = {}
+        tbl49.Name = "Auto Reclaim Plant"
+        tbl49.CurrentValue = false
+        tbl49.Flag = "autoReclaimPlant"
+        function tbl50(arg11)
+            local v17, v18, v19
             tbl46 = arg11
-            v16 = tbl46
-            if v16 then
-                function v16(instance)
+            v17 = tbl46
+            if v17 then
+                function v17(instance)
                     if not instance then
                         return false
                     end
                     if instance:GetAttribute("Favorited") == true then
                         return true
                     end
-                    local v20, v21, v22 = ipairs(instance:GetChildren())
-                    for _, v in v20, v21, v22 do
-                        if v16(v) then
+                    local v21, v22, v23 = ipairs(instance:GetChildren())
+                    for _, v in v21, v22, v23 do
+                        if v17(v) then
                             return true
                         end
                     end
                     return false
                 end
-                function v17(instance)
+                function v18(instance)
                     if not instance then
                         return false
                     end
@@ -2369,7 +2986,7 @@ return {
                     end
                     return false
                 end
-                function v18(instance)
+                function v19(instance)
                     if not instance then
                         return false
                     end
@@ -2393,7 +3010,7 @@ return {
                 if tbl47 then
                     return
                 end
-                local v19 = task.spawn(function()
+                local v20 = task.spawn(function()
                     while true do
                         if not tbl46 then
                             break
@@ -2404,24 +3021,24 @@ return {
                                 if important then
                                     local plantsPhysical = important:FindFirstChild("Plants_Physical")
                                     if plantsPhysical then
-                                        local v20, v21, v22 = ipairs(plantsPhysical:GetChildren())
-                                        for _, instance in v20, v21, v22 do
-                                            local v27 = instance:IsA("Model")
-                                            if v27 or instance:IsA("Folder") then
-                                                local flag = false
-                                                local v28, v29, v30 = ipairs(tbl43)
-                                                for _, v in v28, v29, v30 do
+                                        local v21, v22, v23 = ipairs(plantsPhysical:GetChildren())
+                                        for _, instance in v21, v22, v23 do
+                                            local v24 = instance:IsA("Model")
+                                            if v24 or instance:IsA("Folder") then
+                                                local flag3 = false
+                                                local v25, v26, v27 = ipairs(tbl43)
+                                                for _, v in v25, v26, v27 do
                                                     local name = instance.Name
-                                                    if name == v or instance.Name == "Easter " .. v then
-                                                        flag = true
+                                                    if name == v or instance.Name == "Easter " .. v or instance.Name == "Halloween " .. v then
+                                                        flag3 = true
                                                         break
                                                     end
                                                 end
-                                                if tbl46 and flag then
-                                                    if v18(instance) then
-                                                        if not v16(instance) then
-                                                            if v17(instance) then
-                                                                callback2("Reclaimer")
+                                                if tbl46 and flag3 then
+                                                    if v19(instance) then
+                                                        if not v17(instance) then
+                                                            if v18(instance) then
+                                                                callback3("Reclaimer")
                                                                 game:GetService("ReplicatedStorage"):WaitForChild("GameEvents", 5):WaitForChild("ReclaimerService_RE", 5):FireServer("TryReclaim", instance)
                                                                 task.wait()
                                                             end
@@ -2442,106 +3059,325 @@ return {
                     end
                     tbl47 = nil
                 end)
-                tbl47 = v19
+                tbl47 = v20
             else
                 tbl46 = false
-                v16 = tbl47
-                if v16 then
-                    v16 = nil
-                    tbl47 = v16
+                v17 = tbl47
+                if v17 then
+                    v17 = nil
+                    tbl47 = v17
                 end
             end
         end
-        tbl68.Callback = tab7
-        tbl48(tab6, tbl68)
-        tab6 = tab
+        tbl49.Callback = tbl50
+        tbl48(tab19, tbl49)
+        local tab20 = tab
         tbl48 = tab.CreateDivider
-        tbl48(tab6)
-        tab6 = tab
+        tbl48(tab20)
+        local tab21 = tab
         tbl48 = tab.CreateSection
-        tbl48(tab6, "Auto Fav/Unfav Fruits (in Backpack)")
-        tbl48 = nil
-        tab6 = nil
-        tab7 = tab
-        local createDropdown16 = tab.CreateDropdown
-        callback10 = {}
-        callback10.Name = "Select Fruit"
-        callback10.Options = arg9
+        tbl48(tab21, "Auto Trowel (1 time cycle, snapshot player location)")
+        tbl48 = {}
+        tbl49 = tab
+        local createDropdown15 = tab.CreateDropdown
+        tbl50 = {}
+        tbl50.Name = "Select Plant"
+        tbl50.Options = arg8
         tbl51 = {}
-        callback10.CurrentOption = tbl51
-        callback10.MultipleOptions = false
-        callback10.Flag = "selectedFruit_autoFavUnfav"
+        tbl50.CurrentOption = tbl51
+        tbl50.MultipleOptions = true
+        tbl50.Flag = "selectedPlant_autoTrowel"
         function tbl51(arg11)
+            tbl48 = arg11
         end
-        callback10.Callback = tbl51
-        local v53 = createDropdown16(tab7, callback10)
-        tab7 = nil
+        tbl50.Callback = tbl51
+        local v61 = createDropdown15(tbl49, tbl50)
+        tbl49 = nil
         tbl51 = tab
-        callback10 = tab.CreateInput
-        callback10(tbl51, {
+        tbl50 = tab.CreateInput
+        callback14 = {}
+        callback14.Name = "Search plant"
+        callback14.PlaceholderText = "plant"
+        callback14.RemoveTextAfterFocusLost = false
+        function tab7(arg11)
+            if tbl49 then
+                task.cancel(tbl49)
+            end
+            local v17 = task.delay(0.5, function()
+                local list = {}
+                local text = string.lower(arg11)
+                if text == "" then
+                    list = arg8
+                else
+                    local v18, v19, v20 = ipairs(arg8)
+                    for _, v in v18, v19, v20 do
+                        if string.find(string.lower(v), text, 1, true) then
+                            table.insert(list, v)
+                        end
+                    end
+                end
+                v61:Refresh(list)
+                v61:Set(tbl48)
+            end)
+            tbl49 = v17
+        end
+        callback14.Callback = tab7
+        tbl50(tbl51, callback14)
+        tbl51 = tab
+        tbl50 = tab.CreateButton
+        callback14 = {}
+        callback14.Name = "Select All"
+        function tab7()
+            if arg8 then
+                local list = {}
+                local v17, v18, v19 = ipairs(arg8)
+                for _, v in v17, v18, v19 do
+                    table.insert(list, v)
+                end
+                v61:Set(list)
+            end
+        end
+        callback14.Callback = tab7
+        tbl50(tbl51, callback14)
+        tbl51 = tab
+        tbl50 = tab.CreateButton
+        callback14 = {}
+        callback14.Name = "Clear plant"
+        function tab7()
+            v61:Set({})
+            tbl48 = {}
+        end
+        callback14.Callback = tab7
+        tbl50(tbl51, callback14)
+        tbl50 = false
+        tbl51 = nil
+        tab7 = tab
+        callback14 = tab.CreateToggle
+        local tbl68 = {
+            Name = "Auto Trowel",
+            CurrentValue = false,
+            Flag = "autoTrowelPlant",
+        }
+        function tab8(arg11)
+            local callback23
+            tbl50 = arg11
+            if tbl50 then
+                if tbl51 then
+                    return
+                end
+                local now = tick()
+                while true do
+                    if getgenv().ConfigLoaded then
+                        break
+                    end
+                    if 10 <= tick() - now then
+                        callback23 = callback
+                        callback23("UI failed to load, please rejoin", "", 5)
+                        return
+                    end
+                    callback23 = task
+                    callback23 = callback23.wait
+                    callback23(0.5)
+                end
+                task.wait(1)
+                function callback23()
+                    local character = game:GetService("Players").LocalPlayer.Character
+                    if not character then
+                        return false
+                    end
+                    local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+                    if not humanoidRootPart then
+                        return false
+                    end
+                    local v = humanoidRootPart.Position + Vector3.new(0, 5, 0)
+                    local vector3 = Vector3.new(0, -100, 0)
+                    local v19 = RaycastParams.new()
+                    v19.FilterType = Enum.RaycastFilterType.Exclude
+                    v19.FilterDescendantsInstances = {character}
+                    local raycastResult = workspace:Raycast(v, vector3, v19)
+                    if not raycastResult then
+                        return false
+                    end
+                    local position = raycastResult.Position
+                    local lookVector = humanoidRootPart.CFrame.LookVector
+                    local vector32 = Vector3.new(lookVector.X, 0, lookVector.Z)
+                    if vector32.Magnitude <= 0 then
+                        return CFrame.new(position)
+                    end
+                    local cFrame = CFrame.lookAt(position, position + vector32.Unit)
+                    return cFrame
+                end
+                callback("Auto Trowel running", "", 3)
+                local v18 = task.spawn(function()
+                    local list = {}
+                    local tool = nil
+                    game.Players.LocalPlayer.Character.Humanoid:UnequipTools()
+                    if callback2("Trowel") then
+                        task.wait()
+                        local character = game:GetService("Players").LocalPlayer.Character
+                        if character then
+                            tool = character:FindFirstChildOfClass("Tool")
+                        end
+                    end
+                    if not tool then
+                        tbl51 = nil
+                        return
+                    end
+                    while true do
+                        if not tbl50 then
+                            break
+                        end
+                        if instance3 then
+                            if 0 < #tbl48 then
+                                local important = instance3:FindFirstChild("Important")
+                                local v19 = callback23()
+                                if important then
+                                    local plantsPhysical = important:FindFirstChild("Plants_Physical")
+                                    if plantsPhysical then
+                                        local flag3 = false
+                                        local v20, v21, v22 = ipairs(plantsPhysical:GetChildren())
+                                        for _, instance in v20, v21, v22 do
+                                            if not tbl50 then
+                                                break
+                                            end
+                                            local v23 = instance:IsA("Model")
+                                            if v23 or instance:IsA("Folder") then
+                                                if not list[instance] then
+                                                    local flag4 = false
+                                                    local v24, v25, v26 = ipairs(tbl48)
+                                                    for _, v in v24, v25, v26 do
+                                                        local name = instance.Name
+                                                        if name == v or instance.Name == "Easter " .. v or instance.Name == "Halloween " .. v then
+                                                            flag4 = true
+                                                            break
+                                                        end
+                                                    end
+                                                    if flag4 then
+                                                        flag3 = true
+                                                        local trowelRemote = game:GetService("ReplicatedStorage"):WaitForChild("GameEvents"):WaitForChild("TrowelRemote")
+                                                        if trowelRemote:InvokeServer("Pickup", tool, instance) ~= false and v19 then
+                                                            if trowelRemote:InvokeServer("Place", tool, instance, v19) ~= false then
+                                                                list[instance] = true
+                                                            end
+                                                        end
+                                                    end
+                                                end
+                                            end
+                                        end
+                                        if not flag3 then
+                                            table.clear(list)
+                                            task.wait(0.5)
+                                        end
+                                    else
+                                        task.wait(2)
+                                    end
+                                else
+                                    task.wait(2)
+                                end
+                            end
+                        end
+                        return task.wait(0.2)
+                    end
+                    tbl51 = nil
+                end)
+                tbl51 = v18
+            else
+                tbl50 = false
+                if tbl51 then
+                    tbl51 = nil
+                end
+            end
+        end
+        tbl68.Callback = tab8
+        callback14(tab7, tbl68)
+        tab7 = tab
+        callback14 = tab.CreateDivider
+        callback14(tab7)
+        tab7 = tab
+        callback14 = tab.CreateSection
+        callback14(tab7, "Auto Fav/Unfav Fruits (in Backpack)")
+        callback14 = nil
+        tab7 = nil
+        tab8 = tab
+        local createDropdown16 = tab.CreateDropdown
+        callback15 = {}
+        callback15.Name = "Select Fruit"
+        callback15.Options = arg8
+        tbl55 = {}
+        callback15.CurrentOption = tbl55
+        callback15.MultipleOptions = false
+        callback15.Flag = "selectedFruit_autoFavUnfav"
+        function tbl55(arg11)
+        end
+        callback15.Callback = tbl55
+        local v62 = createDropdown16(tab8, callback15)
+        tab8 = nil
+        tbl55 = tab
+        callback15 = tab.CreateInput
+        callback15(tbl55, {
             Name = "Search fruit",
             PlaceholderText = "fruit",
             RemoveTextAfterFocusLost = false,
             Callback = function(value)
-                if tab7 then
-                    task.cancel(tab7)
+                if tab8 then
+                    task.cancel(tab8)
                 end
-                local v16 = task.delay(0.5, function()
-                    local list2 = {}
+                local v17 = task.delay(0.5, function()
+                    local list = {}
                     local text = string.lower(value)
                     if text == "" then
-                        list2 = arg9
+                        list = arg8
                     else
-                        local v17, v18, v19 = ipairs(arg9)
-                        for _, v in v17, v18, v19 do
+                        local v18, v19, v20 = ipairs(arg8)
+                        for _, v in v18, v19, v20 do
                             if string.find(string.lower(v), text, 1, true) then
-                                table.insert(list2, v)
+                                table.insert(list, v)
                             end
                         end
                     end
-                    v53:Refresh(list2)
-                    v53:Set(v53.Options[1])
+                    v62:Refresh(list)
+                    v62:Set(v62.Options[1])
                 end)
-                tab7 = v16
+                tab8 = v17
             end,
         })
-        tbl51 = tab
-        callback10 = tab.CreateButton
-        callback10(tbl51, {
+        tbl55 = tab
+        callback15 = tab.CreateButton
+        callback15(tbl55, {
             Name = "Clear fruit",
             Callback = function()
-                v53:Set({"None"})
+                v62:Set({"None"})
             end,
         })
-        tbl51 = tab
-        callback10 = tab.CreateToggle
-        callback10(tbl51, {
+        tbl55 = tab
+        callback15 = tab.CreateToggle
+        callback15(tbl55, {
             Name = "Auto Favorite Fruit",
             CurrentValue = false,
             Flag = "autoFavFruits",
             Callback = function(value)
-                tbl48 = value
-                if tbl48 then
-                    if tab6 then
+                callback14 = value
+                if callback14 then
+                    if tab7 then
                         return
                     end
-                    local v16 = task.spawn(function()
+                    local v17 = task.spawn(function()
                         local localPlayer = game:GetService("Players").LocalPlayer
                         local favoriteItem = game:GetService("ReplicatedStorage").GameEvents.Favorite_Item
                         local backpack = localPlayer:WaitForChild("Backpack")
                         while true do
-                            if not tbl48 then
+                            if not callback14 then
                                 break
                             end
                             if backpack then
-                                local v17, v18, v19 = ipairs(backpack:GetChildren())
-                                for _, v in v17, v18, v19 do
+                                local v18, v19, v20 = ipairs(backpack:GetChildren())
+                                for _, v in v18, v19, v20 do
                                     local b = v:GetAttribute("b")
                                     local d = v:GetAttribute("d")
                                     local f = v:GetAttribute("f")
-                                    if v53.CurrentOption[1] then
-                                        if v53.CurrentOption[1] ~= "None" then
-                                            if f == v53.CurrentOption[1] and b == "j" and d == false then
+                                    if v62.CurrentOption[1] then
+                                        if v62.CurrentOption[1] ~= "None" then
+                                            if f == v62.CurrentOption[1] and b == "j" and d == false then
                                                 favoriteItem:FireServer(v)
                                             end
                                         end
@@ -2552,44 +3388,44 @@ return {
                             end
                             task.wait(0.2)
                         end
-                        tab6 = nil
+                        tab7 = nil
                     end)
-                    tab6 = v16
+                    tab7 = v17
                 else
-                    tbl48 = false
-                    tab6 = nil
+                    callback14 = false
+                    tab7 = nil
                 end
             end,
         })
-        callback10 = nil
-        tbl51 = nil
+        callback15 = nil
+        tbl55 = nil
         tab:CreateToggle({
             Name = "Auto Unfavorite Fruits",
             CurrentValue = false,
             Flag = "autoUnfavFruits",
             Callback = function(value)
-                callback10 = value
-                if callback10 then
-                    if tbl51 then
+                callback15 = value
+                if callback15 then
+                    if tbl55 then
                         return
                     end
-                    local v16 = task.spawn(function()
+                    local v17 = task.spawn(function()
                         local localPlayer = game:GetService("Players").LocalPlayer
                         local favoriteItem = game:GetService("ReplicatedStorage").GameEvents.Favorite_Item
                         local backpack = localPlayer:WaitForChild("Backpack")
                         while true do
-                            if not callback10 then
+                            if not callback15 then
                                 break
                             end
                             if backpack then
-                                local v17, v18, v19 = ipairs(backpack:GetChildren())
-                                for _, v in v17, v18, v19 do
+                                local v18, v19, v20 = ipairs(backpack:GetChildren())
+                                for _, v in v18, v19, v20 do
                                     local b = v:GetAttribute("b")
                                     local d = v:GetAttribute("d")
                                     local f = v:GetAttribute("f")
-                                    if v53.CurrentOption[1] then
-                                        if v53.CurrentOption[1] ~= "None" then
-                                            if f == v53.CurrentOption[1] and b == "j" and d == true then
+                                    if v62.CurrentOption[1] then
+                                        if v62.CurrentOption[1] ~= "None" then
+                                            if f == v62.CurrentOption[1] and b == "j" and d == true then
                                                 favoriteItem:FireServer(v)
                                             end
                                         end
@@ -2600,12 +3436,12 @@ return {
                             end
                             task.wait(0.2)
                         end
-                        tbl51 = nil
+                        tbl55 = nil
                     end)
-                    tbl51 = v16
+                    tbl55 = v17
                 else
-                    callback10 = false
-                    tbl51 = nil
+                    callback15 = false
+                    tbl55 = nil
                 end
             end,
         })
