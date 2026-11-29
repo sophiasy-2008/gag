@@ -435,12 +435,11 @@ return {
         tab:CreateButton({
             Name = "Reset All Settings (except Loadouts)",
             Callback = function()
-                local function fn();
-                    (nil):Set(20);
-                    (nil):Set(50);
-                    (nil):Set(false);
-                    (nil):Set(false)
-                    return
+                local function fn()
+                    Slider_walkSpeed:Set(20)
+                    Slider_jumpPower:Set(50)
+                    Toggle_infiniteJump:Set(false)
+                    Toggle_fly:Set(false)
                 end
                 if isfile then
                     if delfile then
