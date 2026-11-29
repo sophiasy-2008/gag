@@ -4508,6 +4508,9 @@ if success then
     end)
 else
     print("Error loading config file "..err)
+    -- Use default UI values if an old/corrupt save fails to load. Automation
+    -- waits on this flag and must not be blocked indefinitely by save data.
+    getgenv().ConfigLoaded = true
 end
 
 -- subscribe dropdowns to global event
