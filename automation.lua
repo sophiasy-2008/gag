@@ -27,6 +27,50 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
         end
         return false
     end
+    -- Build pet options once per refresh. Missing inventory records can occur
+    -- while pets are being equipped or while DataService is still loading.
+    local function getEquippedPetOptions()
+        local ok, data = pcall(function()
+            return require(game:GetService("ReplicatedStorage").Modules.DataService):GetData()
+        end)
+        if not ok or type(data) ~= "table" or type(data.PetsData) ~= "table" then
+            return nil
+        end
+        local pets = data.PetsData
+        if type(pets.EquippedPets) ~= "table" then
+            return nil
+        end
+        local inventory = pets.PetInventory and pets.PetInventory.Data or {}
+        if type(inventory) ~= "table" then
+            inventory = {}
+        end
+        local options = {}
+        for _, uuid in ipairs(pets.EquippedPets) do
+            local pet = inventory[uuid]
+            local label = "Pet"
+            if type(pet) == "table" then
+                local info = type(pet.PetData) == "table" and pet.PetData or {}
+                label = tostring(pet.PetType or "Pet") .. " > " .. tostring(info.Name or "Unknown")
+                local weight = tonumber(info.BaseWeight)
+                if weight then
+                    label = label .. " > " .. string.format("%.2f", weight * 1.1) .. "kg"
+                end
+            end
+            table.insert(options, label .. " | " .. tostring(uuid))
+        end
+        return options
+    end
+
+    local function refreshEquippedPetDropdowns(...)
+        local options = getEquippedPetOptions()
+        if not options then
+            callback("Equipped pets are not available yet. Try Refresh again.", "", 3)
+            return
+        end
+        for _, dropdown in ipairs({...}) do
+            dropdown:Refresh(options)
+        end
+    end
     local createSection = tab.CreateSection
     createSection(tab, "Cancel Animation A")
     local createParagraph = tab.CreateParagraph
@@ -55,53 +99,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl3 = {}
     tbl3.Name = "Refresh list"
     function v5()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v4:Refresh(list3)
-            end
-        else
-            callback("equipped pets error", "", 3)
-        end
+        refreshEquippedPetDropdowns(v4)
     end
     tbl3.Callback = v5
     createButton(tbl2, tbl3)
@@ -119,7 +117,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createInput2 = tab.CreateInput
     tbl3 = {}
     tbl3.Name = "Animation Cancel delay"
-    tbl3.CurrentValue = ""
+    tbl3.CurrentValue = "0.2"
     tbl3.PlaceholderText = "seconds"
     tbl3.RemoveTextAfterFocusLost = false
     tbl3.Flag = "animationCancelDelay"
@@ -171,8 +169,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
         getgenv4 = arg10
         getgenv4 = tbl2
         if getgenv4 then
-            getgenv4 = arg9
-            getgenv4.isSafeToPickPlace = true
             function getgenv4()
                 local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
                 local data = module:GetData()
@@ -186,8 +182,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = num.allowedCancelAnimPets
             remote(num)
             remote = ipairs
-            num = instance.PetsData
-            num = num.EquippedPets
+            num = instance and instance.PetsData
+            num = num and num.EquippedPets
             if not num then
                 num = {}
             end
@@ -212,21 +208,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = remote
             remote = remote.Connect
             remote = remote(num, function(arg12, arg13)
-                local v = typeof(arg13)
-                do
-                    local skipped = false
-                    if v == "table" then
-                        v = arg13[1]
-                        if v then
-                            v = arg13[1].Time
-                            if v then
-                                skipped = true
-                            end
-                        end
-                    end
-                    if not skipped then
-                        v = 0
-                    end
+                local v = arg13
+                if type(v) == "table" then
+                    v = type(v[1]) == "table" and v[1].Time or v.Time
                 end
                 if typeof(v) == "string" then
                     if string.lower(v) == "ready" then
@@ -263,6 +247,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         v2 = callback
                         callback8 = ""
                         v2("Invalid delay/cd input", callback8, 3)
+                        remote2:Disconnect()
+                        remote2 = nil
+                        tbl2 = false
                         return
                     end
                     break
@@ -277,6 +264,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                 v2 = callback
                 callback8 = ""
                 v2("Missing setup, please select pets", callback8, 3)
+                remote2:Disconnect()
+                remote2 = nil
+                tbl2 = false
                 return
             end
             function v2(arg12)
@@ -287,14 +277,23 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                     end
                 end
             end
+            local spawnCFrame = callback4()
+            if not spawnCFrame then
+                callback("Cancel Animation: farm spawn is not available", "", 3)
+                remote2:Disconnect()
+                remote2 = nil
+                tbl2 = false
+                return
+            end
             callback8 = CFrame
             callback8 = callback8.new
-            callback8 = callback8(callback4():PointToWorldSpace(Vector3.new(8, 0, -50)))
+            callback8 = callback8(spawnCFrame:PointToWorldSpace(Vector3.new(8, 0, -50)))
+            local workerGeneration = tbl3
             local v28 = task.spawn(function()
                 local tbl32 = {}
                 callback("CA Delay: " .. num, "", 2)
                 while true do
-                    if not tbl2 then
+                    if not tbl2 or tbl3 ~= workerGeneration then
                         break
                     end
                     if not arg9.isSafeToPickPlace then
@@ -321,7 +320,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                             end
                             local v34 = v33:match("^%s*(.-)%s*$")
                             if v34 ~= "" then
-                                local v35 = arg2.petCooldownsCancelAnim[v34]
+                                local v35 = arg2.petCooldownsCancelAnim[v34] or 0
                                 local isMatch = arg2.allowedCancelAnimPets[v34] == true
                                 local v36 = os.clock()
                                 if not isMatch then
@@ -344,12 +343,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                 end
                                 local v38 = arg2.pendingCancelAt[v34]
                                 if v38 then
-                                    if v38.expire then
-                                        if v36 > v38.expire then
-                                            arg2.pendingCancelAt[v34] = nil
-                                        end
-                                    elseif v38.t then
-                                        if v36 >= v38.t then
+                                    if v38.expire and v36 > v38.expire then
+                                        arg2.pendingCancelAt[v34] = nil
+                                    elseif v38.t and v36 >= v38.t then
                                             if arg9.isSafeToPickPlace then
                                                 task.wait()
                                                 local v39 = os.clock()
@@ -393,7 +389,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                                     end
                                                 end
                                             end
-                                        end
                                     end
                                 end
                             end
@@ -420,6 +415,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             getgenv4 = arg2
             instance = {}
             getgenv4.petCooldownsCancelAnim = instance
+            table.clear(arg2.pendingCancelAt)
             tbl2 = false
             getgenv4 = nil
             v5 = getgenv4
@@ -457,53 +453,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl6 = {}
     tbl6.Name = "Refresh list B"
     function v8()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v15:Refresh(list3)
-            end
-        else
-            callback("equipped pets error B", "", 3)
-        end
+        refreshEquippedPetDropdowns(v15)
     end
     tbl6.Callback = v8
     createButton3(tbl5, tbl6)
@@ -521,7 +471,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createInput3 = tab.CreateInput
     tbl6 = {}
     tbl6.Name = "Animation Cancel delay B"
-    tbl6.CurrentValue = ""
+    tbl6.CurrentValue = "0.2"
     tbl6.PlaceholderText = "seconds"
     tbl6.RemoveTextAfterFocusLost = false
     tbl6.Flag = "animationCancelDelayB"
@@ -573,8 +523,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
         getgenv4 = arg10
         getgenv4 = tbl5
         if getgenv4 then
-            getgenv4 = arg9
-            getgenv4.isSafeToPickPlace = true
             function getgenv4()
                 local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
                 local data = module:GetData()
@@ -588,8 +536,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = num.allowedCancelAnimPetsB
             remote(num)
             remote = ipairs
-            num = instance.PetsData
-            num = num.EquippedPets
+            num = instance and instance.PetsData
+            num = num and num.EquippedPets
             if not num then
                 num = {}
             end
@@ -614,21 +562,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = remote
             remote = remote.Connect
             remote = remote(num, function(arg12, arg13)
-                local v = typeof(arg13)
-                do
-                    local skipped = false
-                    if v == "table" then
-                        v = arg13[1]
-                        if v then
-                            v = arg13[1].Time
-                            if v then
-                                skipped = true
-                            end
-                        end
-                    end
-                    if not skipped then
-                        v = 0
-                    end
+                local v = arg13
+                if type(v) == "table" then
+                    v = type(v[1]) == "table" and v[1].Time or v.Time
                 end
                 if typeof(v) == "string" then
                     if string.lower(v) == "ready" then
@@ -665,6 +601,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         v2 = callback
                         callback9 = ""
                         v2("Invalid delay/cd input B", callback9, 3)
+                        remote3:Disconnect()
+                        remote3 = nil
+                        tbl5 = false
                         return
                     end
                     break
@@ -679,6 +618,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                 v2 = callback
                 callback9 = ""
                 v2("Missing setup B, please select pets", callback9, 3)
+                remote3:Disconnect()
+                remote3 = nil
+                tbl5 = false
                 return
             end
             function v2(arg12)
@@ -689,14 +631,23 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                     end
                 end
             end
+            local spawnCFrame = callback4()
+            if not spawnCFrame then
+                callback("Cancel Animation B: farm spawn is not available", "", 3)
+                remote3:Disconnect()
+                remote3 = nil
+                tbl5 = false
+                return
+            end
             callback9 = CFrame
             callback9 = callback9.new
-            callback9 = callback9(callback4():PointToWorldSpace(Vector3.new(8, 0, -50)))
+            callback9 = callback9(spawnCFrame:PointToWorldSpace(Vector3.new(8, 0, -50)))
+            local workerGeneration = tbl6
             local v28 = task.spawn(function()
                 local tbl32 = {}
                 callback("CA B Delay: " .. num, "", 2)
                 while true do
-                    if not tbl5 then
+                    if not tbl5 or tbl6 ~= workerGeneration then
                         break
                     end
                     if not arg9.isSafeToPickPlace then
@@ -723,7 +674,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                             end
                             local v34 = v33:match("^%s*(.-)%s*$")
                             if v34 ~= "" then
-                                local v35 = arg2.petCooldownsCancelAnimB[v34]
+                                local v35 = arg2.petCooldownsCancelAnimB[v34] or 0
                                 local isMatch = arg2.allowedCancelAnimPetsB[v34] == true
                                 local v36 = os.clock()
                                 if not isMatch then
@@ -745,12 +696,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                 end
                                 local v38 = arg2.pendingCancelAtB[v34]
                                 if v38 then
-                                    if v38.expire then
-                                        if v36 > v38.expire then
-                                            arg2.pendingCancelAtB[v34] = nil
-                                        end
-                                    elseif v38.t then
-                                        if v36 >= v38.t then
+                                    if v38.expire and v36 > v38.expire then
+                                        arg2.pendingCancelAtB[v34] = nil
+                                    elseif v38.t and v36 >= v38.t then
                                             if arg9.isSafeToPickPlace then
                                                 task.wait()
                                                 local v39 = os.clock()
@@ -794,7 +742,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                                     end
                                                 end
                                             end
-                                        end
                                     end
                                 end
                             end
@@ -821,6 +768,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             getgenv4 = arg2
             instance = {}
             getgenv4.petCooldownsCancelAnimB = instance
+            table.clear(arg2.pendingCancelAtB)
             tbl5 = false
             getgenv4 = nil
             v8 = getgenv4
@@ -858,53 +806,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl9 = {}
     tbl9.Name = "Refresh list C"
     function v11()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v20:Refresh(list3)
-            end
-        else
-            callback("equipped pets error C", "", 3)
-        end
+        refreshEquippedPetDropdowns(v20)
     end
     tbl9.Callback = v11
     createButton5(tbl8, tbl9)
@@ -922,7 +824,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createInput4 = tab.CreateInput
     tbl9 = {}
     tbl9.Name = "Animation Cancel delay C"
-    tbl9.CurrentValue = ""
+    tbl9.CurrentValue = "0.2"
     tbl9.PlaceholderText = "seconds"
     tbl9.RemoveTextAfterFocusLost = false
     tbl9.Flag = "animationCancelDelayC"
@@ -974,8 +876,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
         getgenv4 = arg10
         getgenv4 = tbl8
         if getgenv4 then
-            getgenv4 = arg9
-            getgenv4.isSafeToPickPlace = true
             function getgenv4()
                 local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
                 local data = module:GetData()
@@ -989,8 +889,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = num.allowedCancelAnimPetsC
             remote(num)
             remote = ipairs
-            num = instance.PetsData
-            num = num.EquippedPets
+            num = instance and instance.PetsData
+            num = num and num.EquippedPets
             if not num then
                 num = {}
             end
@@ -1015,21 +915,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             num = remote
             remote = remote.Connect
             remote = remote(num, function(arg12, arg13)
-                local v = typeof(arg13)
-                do
-                    local skipped = false
-                    if v == "table" then
-                        v = arg13[1]
-                        if v then
-                            v = arg13[1].Time
-                            if v then
-                                skipped = true
-                            end
-                        end
-                    end
-                    if not skipped then
-                        v = 0
-                    end
+                local v = arg13
+                if type(v) == "table" then
+                    v = type(v[1]) == "table" and v[1].Time or v.Time
                 end
                 if typeof(v) == "string" then
                     if string.lower(v) == "ready" then
@@ -1066,6 +954,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         v2 = callback
                         callback10 = ""
                         v2("Invalid delay/cd input C", callback10, 3)
+                        remote4:Disconnect()
+                        remote4 = nil
+                        tbl8 = false
                         return
                     end
                     break
@@ -1080,6 +971,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                 v2 = callback
                 callback10 = ""
                 v2("Missing setup C, please select pets", callback10, 3)
+                remote4:Disconnect()
+                remote4 = nil
+                tbl8 = false
                 return
             end
             function v2(arg12)
@@ -1090,14 +984,23 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                     end
                 end
             end
+            local spawnCFrame = callback4()
+            if not spawnCFrame then
+                callback("Cancel Animation C: farm spawn is not available", "", 3)
+                remote4:Disconnect()
+                remote4 = nil
+                tbl8 = false
+                return
+            end
             callback10 = CFrame
             callback10 = callback10.new
-            callback10 = callback10(callback4():PointToWorldSpace(Vector3.new(8, 0, -50)))
+            callback10 = callback10(spawnCFrame:PointToWorldSpace(Vector3.new(8, 0, -50)))
+            local workerGeneration = tbl9
             local v28 = task.spawn(function()
                 local tbl32 = {}
                 callback("CA C Delay: " .. num, "", 2)
                 while true do
-                    if not tbl8 then
+                    if not tbl8 or tbl9 ~= workerGeneration then
                         break
                     end
                     if not arg9.isSafeToPickPlace then
@@ -1124,7 +1027,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                             end
                             local v34 = v33:match("^%s*(.-)%s*$")
                             if v34 ~= "" then
-                                local v35 = arg2.petCooldownsCancelAnimC[v34]
+                                local v35 = arg2.petCooldownsCancelAnimC[v34] or 0
                                 local isMatch = arg2.allowedCancelAnimPetsC[v34] == true
                                 local v36 = os.clock()
                                 if not isMatch then
@@ -1147,12 +1050,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                 end
                                 local v38 = arg2.pendingCancelAtC[v34]
                                 if v38 then
-                                    if v38.expire then
-                                        if v36 > v38.expire then
-                                            arg2.pendingCancelAtC[v34] = nil
-                                        end
-                                    elseif v38.t then
-                                        if v36 >= v38.t then
+                                    if v38.expire and v36 > v38.expire then
+                                        arg2.pendingCancelAtC[v34] = nil
+                                    elseif v38.t and v36 >= v38.t then
                                             if arg9.isSafeToPickPlace then
                                                 task.wait()
                                                 local v39 = os.clock()
@@ -1196,7 +1096,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                                     end
                                                 end
                                             end
-                                        end
                                     end
                                 end
                             end
@@ -1223,6 +1122,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
             getgenv4 = arg2
             instance = {}
             getgenv4.petCooldownsCancelAnimC = instance
+            table.clear(arg2.pendingCancelAtC)
             tbl8 = false
             getgenv4 = nil
             v11 = getgenv4
@@ -1270,53 +1170,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl11 = {}
     tbl11.Name = "Refresh list"
     function tbl12()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v42:Refresh(list3)
-            end
-        else
-            callback("equipped pets error", "", 3)
-        end
+        refreshEquippedPetDropdowns(v42)
     end
     tbl11.Callback = tbl12
     createButton7(tab, tbl11)
@@ -1391,7 +1245,10 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         local data = module:GetData()
                         return data
                     end
-                    local v27, v28, v29 = pairs(fn2().PetsData.PetInventory.Data)
+                    local snapshot = fn2()
+                    local pets = snapshot and snapshot.PetsData
+                    local inventory = pets and pets.PetInventory and pets.PetInventory.Data
+                    local v27, v28, v29 = pairs(type(inventory) == "table" and inventory or {})
                     for k, v in v27, v28, v29 do
                         if tostring(k) == tostring(arg13) then
                             if v.PetData then
@@ -1409,9 +1266,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                     end
                                     return 0
                                 end
-                            else
-                                return 0
                             end
+                            return 0
                         end
                     end
                 end
@@ -1430,7 +1286,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                     end
                                     local v35 = v
                                     local v36 = v2
-                                    if fn(v36, v35) <= 0 then
+                                    local boostTime = fn(v36, v35)
+                                    if type(boostTime) == "number" and boostTime <= 0 then
                                         if callback2(v36) then
                                             task.wait(0.1)
                                             game:GetService("ReplicatedStorage").GameEvents.PetBoostService:FireServer("ApplyBoost", v35)
@@ -1502,53 +1359,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl14 = {}
     tbl14.Name = "Refresh list"
     function tbl15()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v44:Refresh(list3)
-            end
-        else
-            callback("equipped pets error", "", 3)
-        end
+        refreshEquippedPetDropdowns(v44)
     end
     tbl14.Callback = tbl15
     createButton9(tab, tbl14)
@@ -1623,7 +1434,10 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         local data = module:GetData()
                         return data
                     end
-                    local v27, v28, v29 = pairs(fn2().PetsData.PetInventory.Data)
+                    local snapshot = fn2()
+                    local pets = snapshot and snapshot.PetsData
+                    local inventory = pets and pets.PetInventory and pets.PetInventory.Data
+                    local v27, v28, v29 = pairs(type(inventory) == "table" and inventory or {})
                     for k, v in v27, v28, v29 do
                         if tostring(k) == tostring(arg13) then
                             if v.PetData then
@@ -1641,9 +1455,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                     end
                                     return 0
                                 end
-                            else
-                                return 0
                             end
+                            return 0
                         end
                     end
                 end
@@ -1662,7 +1475,8 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                     end
                                     local v35 = v
                                     local v36 = v2
-                                    if fn(v36, v35) <= 0 then
+                                    local boostTime = fn(v36, v35)
+                                    if type(boostTime) == "number" and boostTime <= 0 then
                                         if callback2(v36) then
                                             task.wait(0.1)
                                             game:GetService("ReplicatedStorage").GameEvents.PetBoostService:FireServer("ApplyBoost", v35)
@@ -1726,53 +1540,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     tbl17 = {}
     tbl17.Name = "Refresh list"
     tbl17.Callback = function()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                v46:Refresh(list3)
-            end
-        else
-            callback("equipped pets error", "", 3)
-        end
+        refreshEquippedPetDropdowns(v46)
     end
     createButton11(tab18, tbl17)
     local tab19 = tab
@@ -2033,16 +1801,16 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                         if v37 ~= "" then
                                             local v38 = fn(v37)
                                             if v38 and num >= v38 then
-                                                while num2 > v38 do
-                                                    if not callback6 then
-                                                        break
-                                                    end
+                                                while callback6 and v38 and num2 > v38 do
                                                     local v39 = fn2(v32, v31)
                                                     if v39 then
-                                                        callback5(v39)
-                                                        task.wait()
-                                                        callback11.GameEvents.ActivePetService:FireServer("Feed", v37)
-                                                        task.wait(0.2)
+                                                        if callback5(v39) then
+                                                            task.wait()
+                                                            callback11.GameEvents.ActivePetService:FireServer("Feed", v37)
+                                                            task.wait(0.2)
+                                                        else
+                                                            break
+                                                        end
                                                     else
                                                         break
                                                     end
@@ -2211,13 +1979,18 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                                                         break
                                                     end
                                                     local v36 = callback4()
-                                                    local vector3 = Vector3.new(8, 0, -50)
-                                                    local v37 = v36:PointToWorldSpace(vector3)
-                                                    local cFrame = CFrame.new(v37)
-                                                    callback2(v)
-                                                    task.wait(0.1)
-                                                    game:GetService("ReplicatedStorage").GameEvents.SprinklerService:FireServer("Create", cFrame)
-                                                    task.wait(v35)
+                                                    if not v36 then
+                                                        task.wait(2)
+                                                    elseif callback2(v) then
+                                                        local vector3 = Vector3.new(8, 0, -50)
+                                                        local v37 = v36:PointToWorldSpace(vector3)
+                                                        local cFrame = CFrame.new(v37)
+                                                        task.wait(0.1)
+                                                        game:GetService("ReplicatedStorage").GameEvents.SprinklerService:FireServer("Create", cFrame)
+                                                        task.wait(v35)
+                                                    else
+                                                        task.wait(3)
+                                                    end
                                                 end
                                                 callback12[v] = nil
                                             end)
@@ -2281,10 +2054,13 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                 return
             end
             local v = task.spawn(function()
-                myFarm = callback3()
+                local myFarm = callback3()
                 while true do
                     if not str8 then
                         break
+                    end
+                    if not myFarm or not myFarm.Parent then
+                        myFarm = callback3()
                     end
                     if myFarm then
                         local important = myFarm:WaitForChild("Important", 3)
@@ -2410,55 +2186,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createButton13 = tab.CreateButton
     local tbl46 = {Name = "Refresh list"}
     function getgenv2()
-        local function fn4()
-            local module = require(game:GetService("ReplicatedStorage").Modules.DataService)
-            local data = module:GetData()
-            return data
-        end
-        local function fn()
-            local v30 = fn4()
-            if not v30.PetsData then
-                warn("PetsData missing")
-                return nil
-            end
-            local equippedPets = v30.PetsData.EquippedPets
-            if not equippedPets or type(equippedPets) ~= "table" then
-                warn("EquippedPets missing or invalid")
-                return nil
-            end
-            local list4 = {}
-            local v31, v32, v33 = ipairs(equippedPets)
-            for _, v in v31, v32, v33 do
-                table.insert(list4, v)
-            end
-            return list4
-        end
-        local function fn2(arg11)
-            local v30 = fn4()
-            if v30.PetsData.PetInventory.Data then
-                local v31, v32, v33 = pairs(v30.PetsData.PetInventory.Data)
-                for k, v in v31, v32, v33 do
-                    if k == arg11 then
-                        return v.PetType .. " > " .. v.PetData.Name .. " > " .. string.format("%.2f", v.PetData.BaseWeight * 1.1) .. "kg"
-                    end
-                end
-            end
-        end
-        local v16 = fn()
-        local list3 = {}
-        local v27, v28, v29 = ipairs(v16)
-        for _, v in v27, v28, v29 do
-            table.insert(list3, fn2(v) .. " | " .. v)
-        end
-        if v16 then
-            if 0 < #v16 then
-                tab4:Refresh(list3)
-                callback7:Refresh(list3)
-                str12:Refresh(list3)
-            end
-        else
-            callback("equipped pets error", "", 3)
-        end
+        refreshEquippedPetDropdowns(tab4, callback7, str12)
     end
     tbl46.Callback = getgenv2
     createButton13(tab26, tbl46)
@@ -2466,9 +2194,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createButton14 = tab.CreateButton
     local tbl47 = {Name = "Clear list"}
     function getgenv2()
-        tab4:Set({"None"})
-        callback7:Set({"None"})
-        str12:Set({"None"})
+        tab4:Set({})
+        callback7:Set({})
+        str12:Set({})
         instance2:Set({Title = "Mimics:", Content = "None"})
     end
     tbl47.Callback = getgenv2
@@ -2501,7 +2229,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     local createInput7 = tab.CreateInput
     getgenv2 = {}
     getgenv2.Name = "First loadout duration"
-    getgenv2.CurrentValue = ""
+    getgenv2.CurrentValue = "30"
     getgenv2.PlaceholderText = "seconds"
     getgenv2.RemoveTextAfterFocusLost = false
     getgenv2.Flag = "firstLoadoutAutoSwitchDuration"
@@ -2532,7 +2260,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     getgenv2 = tab.CreateInput
     getgenv3 = {}
     getgenv3.Name = "Second loadout duration"
-    getgenv3.CurrentValue = ""
+    getgenv3.CurrentValue = "30"
     getgenv3.PlaceholderText = "seconds"
     getgenv3.RemoveTextAfterFocusLost = false
     getgenv3.Flag = "secondLoadoutAutoSwitchDuration"
@@ -2626,6 +2354,9 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
                         arg2.switchToLoadout(getgenv4, callback4, callback)
                         arg9.isSafeToPickPlace = true
                         task.wait(callback14)
+                        if not tbl27 then
+                            break
+                        end
                         arg9.isSafeToPickPlace = false
                         arg2.switchToLoadout(callback13, callback4, callback)
                         arg9.isSafeToPickPlace = true
@@ -2647,8 +2378,7 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
         if not preloadedCustomLoadoutNames then
             preloadedCustomLoadoutNames = {}
         end
-        local list3 = {}
-        list3[1] = unpack(preloadedCustomLoadoutNames)
+        local list3 = {unpack(preloadedCustomLoadoutNames)}
         table.insert(list3, 1, "None")
         local success, result = pcall(function()
             v52:Refresh(list3)
@@ -2661,3 +2391,6 @@ tbl.init = function(arg, callback, window, arg2, arg3, callback2, arg4, callback
     getgenv().LoadoutsChangedEvent:Fire()
 end
 return tbl
+
+
+
