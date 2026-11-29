@@ -2,8 +2,24 @@
 -- Every hosted dependency uses the same GitHub repository and branch.
 local BASE_URL = "https://raw.githubusercontent.com/sophiasy-2008/gag/refs/heads/main"
 
+-- Keep the original compilation error so an outdated or malformed module
+-- cannot turn into an unhelpful "attempt to call a nil value".
+local function loadRepositoryModule(fileName)
+    local source = game:HttpGet(BASE_URL .. "/" .. fileName)
+    local chunk, compileError = loadstring(source)
+    if not chunk then
+        error("[BeastHub] " .. fileName .. " compile failed: " .. tostring(compileError)
+            .. " | response starts: " .. tostring(source:sub(1, 120)))
+    end
+    local module = chunk()
+    if type(module) ~= "table" then
+        error("[BeastHub] " .. fileName .. " did not return a module table")
+    end
+    return module
+end
+
 if not getgenv().BeastHubRayfield then
-    getgenv().BeastHubRayfield = loadstring(game:HttpGet(BASE_URL .. "/rayfield.lua"))()
+    getgenv().BeastHubRayfield = loadRepositoryModule("rayfield.lua")
 end
 local Rayfield = getgenv().BeastHubRayfield
 local beastHubIcon = 109838189843903
@@ -31,7 +47,7 @@ getgenv().ConfigLoaded = false
 --
 getgenv().BeastHubLink = BASE_URL .. "/main.lua"
 if not getgenv().BeastHubFunctions then
-    getgenv().BeastHubFunctions = loadstring(game:HttpGet(BASE_URL .. "/functions.lua"))()
+    getgenv().BeastHubFunctions = loadRepositoryModule("functions.lua")
 end
 local myFunctions = getgenv().BeastHubFunctions
 --
@@ -1025,22 +1041,15 @@ local function equipFruitById(fruitId)
     return false -- not found
 end
 
--- Preserve the compiler's real error instead of trying to call nil.
-local coreSource = game:HttpGet(BASE_URL .. "/core.lua")
-local coreChunk, coreCompileError = loadstring(coreSource)
-if not coreChunk then
-    error("[BeastHub] core.lua compile failed: " .. tostring(coreCompileError)
-        .. " | response starts: " .. tostring(coreSource:sub(1, 120)))
-end
-local mainModule = coreChunk()
-local PetsModule = loadstring(game:HttpGet(BASE_URL .. "/pets.lua"))()
-local AutomationModule = loadstring(game:HttpGet(BASE_URL .. "/automation.lua"))()
-local LoadoutsModule = loadstring(game:HttpGet(BASE_URL .. "/loadouts.lua"))()
-local TraderModule = loadstring(game:HttpGet(BASE_URL .. "/trader.lua"))()
-local PlantsModule = loadstring(game:HttpGet(BASE_URL .. "/plants.lua"))()
-local CraftModule = loadstring(game:HttpGet(BASE_URL .. "/crafting.lua"))()
-local EventModule = loadstring(game:HttpGet(BASE_URL .. "/events.lua"))()
-local ShaderModule = loadstring(game:HttpGet(BASE_URL .. "/shaders.lua"))()
+local mainModule = loadRepositoryModule("core.lua")
+local PetsModule = loadRepositoryModule("pets.lua")
+local AutomationModule = loadRepositoryModule("automation.lua")
+local LoadoutsModule = loadRepositoryModule("loadouts.lua")
+local TraderModule = loadRepositoryModule("trader.lua")
+local PlantsModule = loadRepositoryModule("plants.lua")
+local CraftModule = loadRepositoryModule("crafting.lua")
+local EventModule = loadRepositoryModule("events.lua")
+local ShaderModule = loadRepositoryModule("shaders.lua")
 
 mainModule.init(Rayfield, beastHubNotify, Window, myFunctions, reloadScript, beastHubIcon)
 
@@ -4499,3 +4508,6 @@ getgenv().LoadoutsChangedEvent.Event:Connect(function()
     end
 end)
 getgenv().LoadoutsChangedEvent:Fire()
+
+
+
