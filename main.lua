@@ -15,6 +15,9 @@ local function loadRepositoryModule(fileName)
     if type(module) ~= "table" then
         error("[BeastHub] " .. fileName .. " did not return a module table")
     end
+    if fileName ~= "rayfield.lua" and fileName ~= "functions.lua" and type(module.init) ~= "function" then
+        error("[BeastHub] " .. fileName .. " did not export init()")
+    end
     return module
 end
 
@@ -24,9 +27,6 @@ end
 local Rayfield = getgenv().BeastHubRayfield
 local beastHubIcon = 109838189843903
 
--- local isVerified = ...  -- grab the passed value
-local isVerified = getgenv()._bh_isVerified
-local expiryText=isVerified==true and "lifetime" or (isVerified and tostring(isVerified) or "Lifetime")
 local scriptTitle = "BeastHubXDevsHub | Exp: Lifetime"
 if getgenv().BeastHubLoaded then
     if Rayfield then
@@ -290,11 +290,20 @@ local function sendDiscordWebhook(webhookUrl, message)
             Body = payload
         })
     end)
-    if success and result.Success then
+    if success and type(result) == "table" and result.Success then
         -- print("[Webhook] Message sent successfully!")
     else
-        warn("[Webhook] Failed to send: " .. tostring(result and result.StatusCode or result))
+        local failureInfo = type(result) == "table" and (result.StatusCode or result.StatusMessage) or result
+        warn("[Webhook] Failed to send: " .. tostring(failureInfo))
     end
+end
+
+-- Keep disconnect notices separate from the removed login/verification code.
+local function sendDiscordWebhookEmbedDisconnection(webhookUrl, reason)
+    if type(webhookUrl) ~= "string" or webhookUrl == "" then
+        return
+    end
+    sendDiscordWebhook(webhookUrl, "[BeastHub] Disconnected: " .. tostring(reason or "Unknown reason"))
 end
 
 local function sendDiscordWebhookEmbedHatchMonitoring(webhookUrl,koiRefundCount,sealsRefundCount,hatchSpeed,curEggName,eggCount)
@@ -614,6 +623,13 @@ local function reloadScript(message)
     -- Reset flags first so main script can run again
     getgenv().BeastHubLoaded = false
     getgenv().BeastHubRayfield = nil
+    getgenv().BeastHubFunctions = nil
+
+    -- Destroy the previous shared event to disconnect callbacks bound to old UI.
+    if typeof(getgenv().LoadoutsChangedEvent) == "Instance" and getgenv().LoadoutsChangedEvent:IsA("BindableEvent") then
+        getgenv().LoadoutsChangedEvent:Destroy()
+    end
+    getgenv().LoadoutsChangedEvent = nil
 
     -- Destroy existing Rayfield UI safely
     if Rayfield and Rayfield.Destroy then
@@ -627,16 +643,23 @@ local function reloadScript(message)
     -- Reload main script
     if getgenv().BeastHubLink then
         local ok, err = pcall(function()
-            loadstring(game:HttpGet(getgenv().BeastHubLink))()
+            local reloadSource = game:HttpGet(getgenv().BeastHubLink)
+            local reloadChunk, reloadCompileError = loadstring(reloadSource)
+            if not reloadChunk then
+                error("[BeastHub] main.lua reload compile failed: " .. tostring(reloadCompileError))
+            end
+            reloadChunk()
         end)
         if ok then
             Rayfield = getgenv().BeastHubRayfield
-            Rayfield:Notify({
-                Title = "BeastHub",
-                Content = message.." successful",
-                Duration = 3,
-                Image = beastHubIcon
-            })
+            if Rayfield and Rayfield.Notify then
+                Rayfield:Notify({
+                    Title = "BeastHub",
+                    Content = tostring(message or "Reload") .. " successful",
+                    Duration = 3,
+                    Image = beastHubIcon
+                })
+            end
             print("BeastHub reloaded successfully")
         else
             warn("Failed to reload BeastHub:", err)
@@ -955,7 +978,6 @@ getgenv().preloadCustomLoadouts = preloadCustomLoadouts
 --signal for custom loadout changes
 getgenv().LoadoutsChangedEvent = getgenv().LoadoutsChangedEvent or Instance.new("BindableEvent")
 
---local login_url = loadstring(game:HttpGet("https://raw.githubusercontent.com/bhubAlt/bhub_alt/refs/heads/main/u2.lua"))()
 
 --=====================
 --get FULL pet list via registry
@@ -4258,15 +4280,9 @@ Misc:CreateToggle({
     CurrentValue = false,
     Flag = "webhookAutoMutationMachine",
     Callback = function(Value)
-        webhookAutoMutation = true
+        webhookAutoMutation = Value
     end,
 })
---dev mode
--- if not isVerified then
---     local url = loadstring(game:HttpGet("https://raw.githubusercontent.com/bhubAlt/bhub_alt/refs/heads/main/u1.lua"))()
---     sendDiscordWebhook(url, "@everyone, illegal usage: "..username)
---     myFunctions.delayedRejoin(0.001)
--- end
 Misc:CreateToggle({
     Name = "Auto Sniper",
     CurrentValue = false,
@@ -4353,6 +4369,7 @@ Misc:CreateToggle({
             end
             firedDisconnect = false
             menuWatcherThread = task.spawn(function()
+                local watcherOk, watcherError = pcall(function()
                 local GuiService = game:GetService("GuiService")
                 local CoreGui = game:GetService("CoreGui")
                 local lastMenuState = false
@@ -4402,15 +4419,20 @@ Misc:CreateToggle({
                             if child:IsA("ScreenGui") then
                                 if scanScreenGui(child) then
                                     firedDisconnect = true
-                                    if webhookURL and autoRejoinOnDC then
-                                        for i = 1, 9999 do
-                                            sendDiscordWebhookEmbedDisconnection(webhookURL, tostring(dcText))
+                                    if type(webhookURL) == "string" and webhookURL ~= "" then
+                                        sendDiscordWebhookEmbedDisconnection(webhookURL, tostring(dcText))
+                                    end
+                                    if autoRejoinOnDC then
+                                        if type(webhookURL) == "string" and webhookURL ~= "" then
                                             sendDiscordWebhook(webhookURL, "Auto rejoin triggered")
-                                            myFunctions.delayedRejoin(0.001)
+                                        end
+                                        while disconnectEnabled and autoRejoinOnDC do
+                                            local rejoinOk, rejoinError = pcall(myFunctions.delayedRejoin, 0.001)
+                                            if not rejoinOk then
+                                                warn("[BeastHub] Rejoin attempt failed: " .. tostring(rejoinError))
+                                            end
                                             task.wait(5)
                                         end
-                                    elseif webhookURL then
-                                        sendDiscordWebhookEmbedDisconnection(webhookURL, tostring(dcText))
                                     end
                                     break
                                 end
@@ -4419,6 +4441,10 @@ Misc:CreateToggle({
                     end
                     lastMenuState = menuOpen
                     task.wait(0.2)
+                end
+                end)
+                if not watcherOk then
+                    warn("[BeastHub] Disconnect watcher stopped: " .. tostring(watcherError))
                 end
                 menuWatcherThread = nil
             end)
@@ -4474,9 +4500,6 @@ antiAFK()
 -- LOAD CONFIG / must be the last part of everything 
 local success, err = pcall(function()
     Rayfield:LoadConfiguration() -- Load config
-    local playerNameWebhook = game.Players.LocalPlayer.Name
-    local url = login_url
-    sendDiscordWebhook(url, "Logged in: "..playerNameWebhook)
 end)
 if success then
     task.delay(1, function()
