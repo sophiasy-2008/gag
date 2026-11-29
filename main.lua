@@ -1025,7 +1025,14 @@ local function equipFruitById(fruitId)
     return false -- not found
 end
 
-local mainModule = loadstring(game:HttpGet(BASE_URL .. "/core.lua"))()
+-- Preserve the compiler's real error instead of trying to call nil.
+local coreSource = game:HttpGet(BASE_URL .. "/core.lua")
+local coreChunk, coreCompileError = loadstring(coreSource)
+if not coreChunk then
+    error("[BeastHub] core.lua compile failed: " .. tostring(coreCompileError)
+        .. " | response starts: " .. tostring(coreSource:sub(1, 120)))
+end
+local mainModule = coreChunk()
 local PetsModule = loadstring(game:HttpGet(BASE_URL .. "/pets.lua"))()
 local AutomationModule = loadstring(game:HttpGet(BASE_URL .. "/automation.lua"))()
 local LoadoutsModule = loadstring(game:HttpGet(BASE_URL .. "/loadouts.lua"))()
