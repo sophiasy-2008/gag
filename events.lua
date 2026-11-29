@@ -3077,7 +3077,7 @@ return {
         tbl28 = {}
         callback15.CurrentOption = tbl28
         callback15.MultipleOptions = false
-        callback15.Flag = "combinedPromptSelected"
+        callback15.Flag = "combinedPromptSelectedV1"
         function tbl28()
         end
         callback15.Callback = tbl28
@@ -3525,3 +3525,6 @@ return {
         tab:CreateDivider()
     end,
 }
+
+
+
