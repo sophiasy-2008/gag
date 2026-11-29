@@ -1433,7 +1433,7 @@ return {
                                             callback19 = "Folder"
                                             instance6 = instance6(instance7, callback19)
                                             if not instance6 then
-                                                goto lbl_212
+                                                continue
                                             end
                                         end
                                         instance7 = instance
@@ -1446,7 +1446,7 @@ return {
                                             for _, instance2 in instance7, callback19, remote do
                                                 v30 = tbl19
                                                 if not v30 then
-                                                    goto lbl_212
+                                                    break
                                                 end
                                                 v30 = false
                                                 callback20, remote2, v32 = ipairs(v17)
@@ -1601,7 +1601,6 @@ return {
                                                 end
                                             end
                                         end
-                                        ::lbl_212::
                                     end
                                 end
                             end
@@ -3448,3 +3447,6 @@ return {
         tab:CreateDivider()
     end,
 }
+
+
+
