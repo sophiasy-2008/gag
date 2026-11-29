@@ -71,8 +71,8 @@ local function loadWithTimeout(url: string, timeout: number?): ...any
 	local requestThread = task.spawn(function()
 		local fetchSuccess, fetchResult = pcall(game.HttpGet, game, url) -- game:HttpGet(url)
 		-- If the request fails the content can be empty, even if fetchSuccess is true
-		if not fetchSuccess or #fetchResult == 0 then
-			if #fetchResult == 0 then
+		if not fetchSuccess or type(fetchResult) ~= "string" or #fetchResult == 0 then
+			if fetchSuccess and type(fetchResult) == "string" and #fetchResult == 0 then
 				fetchResult = "Empty response" -- Set the error message
 			end
 			success, result = false, fetchResult
@@ -81,7 +81,11 @@ local function loadWithTimeout(url: string, timeout: number?): ...any
 		end
 		local content = fetchResult -- Fetched content
 		local execSuccess, execResult = pcall(function()
-			return loadstring(content)()
+			local remoteChunk, remoteCompileError = loadstring(content)
+			if not remoteChunk then
+				error("Remote module compile failed: " .. tostring(remoteCompileError))
+			end
+			return remoteChunk()
 		end)
 		success, result = execSuccess, execResult
 		requestCompleted = true
@@ -1319,32 +1323,53 @@ local function UnpackColor(Color)
 	return Color3.fromRGB(Color.R, Color.G, Color.B)
 end
 
+local function isValidSavedKeybind(keybind)
+	if type(keybind) ~= "string" then return false end
+	local success, key = pcall(function() return Enum.KeyCode[keybind] end)
+	return success and key ~= nil and key ~= Enum.KeyCode.Unknown
+end
+
 local function LoadConfiguration(Configuration)
 	local success, Data = pcall(function() return HttpService:JSONDecode(Configuration) end)
 	local changed
 
-	if not success then warn('Rayfield had an issue decoding the configuration file, please try delete the file and reopen Rayfield.') return end
+	if not success or type(Data) ~= "table" then
+		warn('Rayfield | Invalid configuration data; keeping current UI defaults.')
+		return
+	end
 
 	-- Iterate through current UI elements' flags
 	for FlagName, Flag in pairs(RayfieldLibrary.Flags) do
 		local FlagValue = Data[FlagName]
 
-		if (typeof(FlagValue) == 'boolean' and FlagValue == false) or FlagValue then
-			task.spawn(function()
-				if Flag.Type == "ColorPicker" then
-					changed = true
-					Flag:Set(UnpackColor(FlagValue))
-				else
-					if (Flag.CurrentValue or Flag.CurrentKeybind or Flag.CurrentOption or Flag.Color) ~= FlagValue then 
+		if FlagValue ~= nil then
+			local invalidSavedType =
+				(type(Flag.CurrentValue) == "boolean" and type(FlagValue) ~= "boolean")
+				or (type(Flag.CurrentValue) == "number" and type(FlagValue) ~= "number")
+				or (type(Flag.CurrentValue) == "string" and type(FlagValue) ~= "string")
+				or (Flag.CurrentKeybind ~= nil and not isValidSavedKeybind(FlagValue))
+				or (Flag.CurrentOption ~= nil and type(FlagValue) ~= "table" and type(FlagValue) ~= "string")
+				or (Flag.Type == "ColorPicker" and type(FlagValue) ~= "table")
+			if invalidSavedType then
+				warn("Rayfield | Skipped incompatible saved value for '" .. tostring(FlagName) .. "'")
+			else
+				task.spawn(function()
+				local applied, applyError = pcall(function()
+					if Flag.Type == "ColorPicker" then
 						changed = true
-						Flag:Set(FlagValue) 	
+						Flag:Set(UnpackColor(FlagValue))
+					else
+						if (Flag.CurrentValue or Flag.CurrentKeybind or Flag.CurrentOption or Flag.Color) ~= FlagValue then
+							changed = true
+							Flag:Set(FlagValue)
+						end
 					end
+				end)
+				if not applied then
+					warn("Rayfield | Skipped invalid saved value for '" .. tostring(FlagName) .. "': " .. tostring(applyError))
 				end
-			end)
-		else
-			warn("Rayfield | Unable to find '"..FlagName.. "' in the save file.")
-			print("The error above may not be an issue if new elements have been added or not been set values.")
-			--RayfieldLibrary:Notify({Title = "Rayfield Flags", Content = "Rayfield was unable to find '"..FlagName.. "' in the save file. Check sirius.menu/discord for help.", Image = 3944688398})
+				end)
+			end
 		end
 	end
 
@@ -2501,8 +2526,8 @@ function RayfieldLibrary:CreateWindow(Settings)
 			end)
 
 			function ButtonValue:Set(NewButton)
-				Button.Title.Text = NewButton
-				Button.Name = NewButton
+				Button.Title.Text = tostring(NewButton or "")
+				Button.Name = tostring(NewButton or "")
 			end
 
 			return ButtonValue
@@ -2797,7 +2822,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 			TweenService:Create(Section.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0.4}):Play()
 
 			function SectionValue:Set(NewSection)
-				Section.Title.Text = NewSection
+				Section.Title.Text = tostring(NewSection or "")
 			end
 
 			SDone = true
@@ -2865,7 +2890,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 			TweenService:Create(Label.Title, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = Color and 0.2 or 0}):Play()
 
 			function LabelValue:Set(NewLabel, Icon, Color)
-				Label.Title.Text = NewLabel
+				Label.Title.Text = tostring(NewLabel or "")
 
 				if Color then
 					Label.BackgroundColor3 = Color or SelectedTheme.SecondaryElementBackground
@@ -2917,8 +2942,9 @@ function RayfieldLibrary:CreateWindow(Settings)
 			TweenService:Create(Paragraph.Content, TweenInfo.new(0.7, Enum.EasingStyle.Exponential), {TextTransparency = 0}):Play()	
 
 			function ParagraphValue:Set(NewParagraphSettings)
-				Paragraph.Title.Text = NewParagraphSettings.Title
-				Paragraph.Content.Text = NewParagraphSettings.Content
+				NewParagraphSettings = type(NewParagraphSettings) == "table" and NewParagraphSettings or {}
+				Paragraph.Title.Text = tostring(NewParagraphSettings.Title or "")
+				Paragraph.Content.Text = tostring(NewParagraphSettings.Content or "")
 			end
 
 			Rayfield.Main:GetPropertyChangedSignal('BackgroundColor3'):Connect(function()
@@ -2942,7 +2968,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 			Input.UIStroke.Transparency = 1
 			Input.Title.TextTransparency = 1
 
-			Input.InputFrame.InputBox.Text = InputSettings.CurrentValue or ''
+			Input.InputFrame.InputBox.Text = tostring(InputSettings.CurrentValue or '')
 
 			Input.InputFrame.BackgroundColor3 = SelectedTheme.InputBackground
 			Input.InputFrame.UIStroke.Color = SelectedTheme.InputStroke
@@ -2996,11 +3022,11 @@ function RayfieldLibrary:CreateWindow(Settings)
 			end)
 
 			function InputSettings:Set(text)
-				Input.InputFrame.InputBox.Text = text
-				InputSettings.CurrentValue = text
+				Input.InputFrame.InputBox.Text = tostring(text or "")
+				InputSettings.CurrentValue = Input.InputFrame.InputBox.Text
 
 				local Success, Response = pcall(function()
-					InputSettings.Callback(text)
+					InputSettings.Callback(InputSettings.CurrentValue)
 				end)
 
 				if not InputSettings.Ext then
@@ -3036,33 +3062,35 @@ function RayfieldLibrary:CreateWindow(Settings)
 			Dropdown.Parent = TabPage
 
 			Dropdown.List.Visible = false
-			if DropdownSettings.CurrentOption then
-				if type(DropdownSettings.CurrentOption) == "string" then
-					DropdownSettings.CurrentOption = {DropdownSettings.CurrentOption}
+			DropdownSettings.Options = type(DropdownSettings.Options) == "table" and DropdownSettings.Options or {}
+			local function normalizeDropdownSelection(value)
+				if type(value) == "string" or type(value) == "number" then
+					value = {value}
 				end
-				if not DropdownSettings.MultipleOptions and type(DropdownSettings.CurrentOption) == "table" then
-					DropdownSettings.CurrentOption = {DropdownSettings.CurrentOption[1]}
+				if type(value) ~= "table" then
+					return {}
 				end
-			else
-				DropdownSettings.CurrentOption = {}
-			end
-
-			if DropdownSettings.MultipleOptions then
-				if DropdownSettings.CurrentOption and type(DropdownSettings.CurrentOption) == "table" then
-					if #DropdownSettings.CurrentOption == 1 then
-						Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-					elseif #DropdownSettings.CurrentOption == 0 then
-						Dropdown.Selected.Text = "None"
-					else
-						Dropdown.Selected.Text = "Various"
+				local result = {}
+				for _, option in ipairs(value) do
+					if type(option) == "string" or type(option) == "number" then
+						table.insert(result, tostring(option))
 					end
-				else
-					DropdownSettings.CurrentOption = {}
-					Dropdown.Selected.Text = "None"
+					if not DropdownSettings.MultipleOptions and #result == 1 then
+						break
+					end
 				end
-			else
-				Dropdown.Selected.Text = DropdownSettings.CurrentOption[1] or "None"
+				return result
 			end
+			local function updateDropdownSelectionText()
+				local selected = DropdownSettings.CurrentOption
+				if DropdownSettings.MultipleOptions and #selected > 1 then
+					Dropdown.Selected.Text = "Various"
+				else
+					Dropdown.Selected.Text = selected[1] and tostring(selected[1]) or "None"
+				end
+			end
+			DropdownSettings.CurrentOption = normalizeDropdownSelection(DropdownSettings.CurrentOption)
+			updateDropdownSelectionText()
 
 			Dropdown.Toggle.ImageColor3 = SelectedTheme.TextColor
 			TweenService:Create(Dropdown, TweenInfo.new(0.4, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.ElementBackground}):Play()
@@ -3166,33 +3194,13 @@ function RayfieldLibrary:CreateWindow(Settings)
 
 						if table.find(DropdownSettings.CurrentOption, Option) then
 							table.remove(DropdownSettings.CurrentOption, table.find(DropdownSettings.CurrentOption, Option))
-							if DropdownSettings.MultipleOptions then
-								if #DropdownSettings.CurrentOption == 1 then
-									Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-								elseif #DropdownSettings.CurrentOption == 0 then
-									Dropdown.Selected.Text = "None"
-								else
-									Dropdown.Selected.Text = "Various"
-								end
-							else
-								Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-							end
+							updateDropdownSelectionText()
 						else
 							if not DropdownSettings.MultipleOptions then
 								table.clear(DropdownSettings.CurrentOption)
 							end
 							table.insert(DropdownSettings.CurrentOption, Option)
-							if DropdownSettings.MultipleOptions then
-								if #DropdownSettings.CurrentOption == 1 then
-									Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-								elseif #DropdownSettings.CurrentOption == 0 then
-									Dropdown.Selected.Text = "None"
-								else
-									Dropdown.Selected.Text = "Various"
-								end
-							else
-								Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-							end
+							updateDropdownSelectionText()
 							TweenService:Create(DropdownOption.UIStroke, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {Transparency = 1}):Play()
 							TweenService:Create(DropdownOption, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {BackgroundColor3 = SelectedTheme.DropdownSelected}):Play()
 							Debounce = true
@@ -3272,31 +3280,12 @@ function RayfieldLibrary:CreateWindow(Settings)
 			end
 
 			function DropdownSettings:Set(NewOption)
-				DropdownSettings.CurrentOption = NewOption
-
-				if typeof(DropdownSettings.CurrentOption) == "string" then
-					DropdownSettings.CurrentOption = {DropdownSettings.CurrentOption}
-				end
-
-				if not DropdownSettings.MultipleOptions then
-					DropdownSettings.CurrentOption = {DropdownSettings.CurrentOption[1]}
-				end
-
-				if DropdownSettings.MultipleOptions then
-					if #DropdownSettings.CurrentOption == 1 then
-						Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-					elseif #DropdownSettings.CurrentOption == 0 then
-						Dropdown.Selected.Text = "None"
-					else
-						Dropdown.Selected.Text = "Various"
-					end
-				else
-					Dropdown.Selected.Text = DropdownSettings.CurrentOption[1]
-				end
+				DropdownSettings.CurrentOption = normalizeDropdownSelection(NewOption)
+				updateDropdownSelectionText()
 
 
 				local Success, Response = pcall(function()
-					DropdownSettings.Callback(NewOption)
+					DropdownSettings.Callback(DropdownSettings.CurrentOption)
 				end)
 				if not Success then
 					TweenService:Create(Dropdown, TweenInfo.new(0.6, Enum.EasingStyle.Exponential), {BackgroundColor3 = Color3.fromRGB(85, 0, 0)}):Play()
@@ -3323,7 +3312,7 @@ function RayfieldLibrary:CreateWindow(Settings)
 			end
 
 			function DropdownSettings:Refresh(optionsTable: table) -- updates a dropdown with new options from optionsTable
-				DropdownSettings.Options = optionsTable
+				DropdownSettings.Options = type(optionsTable) == "table" and optionsTable or {}
 				for _, option in Dropdown.List:GetChildren() do
 					if option.ClassName == "Frame" and option.Name ~= "Placeholder" then
 						option:Destroy()
@@ -4436,7 +4425,7 @@ end
 --end
 
 task.delay(4, function()
-	RayfieldLibrary.LoadConfiguration()
+	-- main.lua loads saved flags once, after every module has registered them.
 	if Main:FindFirstChild('Notice') and Main.Notice.Visible then
 		TweenService:Create(Main.Notice, TweenInfo.new(0.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.InOut), {Size = UDim2.new(0, 100, 0, 25), Position = UDim2.new(0.5, 0, 0, -100), BackgroundTransparency = 1}):Play()
 		TweenService:Create(Main.Notice.Title, TweenInfo.new(0.3, Enum.EasingStyle.Exponential), {TextTransparency = 1}):Play()
@@ -4447,3 +4436,6 @@ task.delay(4, function()
 end)
 
 return RayfieldLibrary
+
+
+
